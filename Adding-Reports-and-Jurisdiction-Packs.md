@@ -94,4 +94,4 @@ Njord's current UK, Panama, and Taiwan outputs prepare and explain figures. They
 
 Fresh-database loaders and upgrade migrations serve different purposes. Update the loader so a new Book receives the complete current product. For a released installation, append the corresponding control or Book migration, advance the matching value in `scripts/schema-versions`, and leave every applied migration's filename and checksum unchanged. `scripts/migrate-database` applies one file and its ledger row in a single transaction; the cluster-wide `scripts/migrate-databases` path then recomputes Book grants.
 
-The present production baseline is version 1 and has no supported predecessor. That does not make future destructive loader rebuilds an upgrade strategy. Once a schema has held real data, the migration and restore contracts are the product.
+Version 1 is the first supported production baseline; version 2 is current. That does not make destructive loader rebuilds an upgrade strategy. Once a schema has held real data, the migration and restore contracts are the product.

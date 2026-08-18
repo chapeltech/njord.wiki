@@ -9,25 +9,6 @@ The handbook assumes no previous accounting study. It introduces the subject
 through ordinary transactions, then develops the formal vocabulary when that
 vocabulary becomes useful.
 
-## Choose a route
-
-- **I want to understand Njord:** begin with
-  [Njord in One Page](Njord-in-One-Page), then
-  [tour the Demo Books](Touring-the-Demo-Books).
-- **I want to learn bookkeeping:** follow
-  [Your First Transaction](Your-First-Transaction) through
-  [Period-End Review](Period-End-Review).
-- **I run a business:** start with
-  [Sales and Purchases Across Time](Sales-and-Purchases-Across-Time), then
-  choose the [UK](UK-Company-Pack),
-  [Panama](Panama-Business-and-Property-Pack), or
-  [Taiwan](Taiwan-Business-and-Manufacturing-Pack) pack.
-- **I want to run the appliance:** see [Running Njord](Running-Njord),
-  [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login),
-  and [Protecting and Maintaining Data](Protecting-and-Maintaining-Data).
-- **I want to inspect or extend the system:** begin with
-  [Architecture and SQL Authority](Architecture-and-SQL-Authority).
-
 ## Try it locally
 
 Install Docker with Compose, clone the

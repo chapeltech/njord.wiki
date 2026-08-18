@@ -1,8 +1,7 @@
 **Start**
 
 - [Home](Home)
-- [Njord in One Page](Njord-in-One-Page)
-- [Touring the Demo Books](Touring-the-Demo-Books)
+- [Core Concepts](Core-Concepts)
 
 **Learn the ledger**
 

@@ -37,7 +37,7 @@ http://127.0.0.1:8080
 
 The Compose port mapping is intentionally `127.0.0.1`, not every host interface. Nevertheless, another container attached to the same Docker network can reach the service directly. Do not attach a public reverse proxy, publish the gateway more broadly, or use this mode for confidential data.
 
-The browser tour in [Touring the Demo Books](Touring-the-Demo-Books) explains what the installed sample data demonstrates.
+The demonstration Books contain invented people, identifiers, values, and deadlines and are intended only for exploration.
 
 ## What Compose creates
 

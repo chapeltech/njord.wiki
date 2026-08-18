@@ -62,11 +62,11 @@ Tests create disposable databases and cluster roles. Their cleanup logic is part
 
 ## Migrations
 
-The control database and every Book database have separate append-only `schema_migrations` ledgers. Each entry records a positive contiguous version, immutable name, SHA-256 checksum, and application time. `scripts/schema-versions` currently declares version 1 for both products.
+The control database and every Book database have separate append-only `schema_migrations` ledgers. Each entry records a positive contiguous version, immutable name, SHA-256 checksum, and application time. `scripts/schema-versions` currently declares version 2 for both products.
 
 `scripts/migrate-database` verifies that migration filenames are contiguous and end at the product's expected version. It rejects a partial ledger, a modified name or checksum, a newer database, and implicit adoption of an unversioned database. Each new migration and its ledger insert commit together under an advisory lock. `scripts/migrate-databases` checks the control database, reconciles lifecycle state, checks every ready Book, and reapplies Book access grants after migration.
 
-Version 1 is the first production baseline; there is no supported older release to simulate. The installer may explicitly adopt its own freshly loaded version-1 fingerprint. Ordinary startup may not use that escape hatch. Future releases should append migrations and advance the version constants rather than edit an already applied migration.
+Version 1 is the first supported production baseline. The installer may explicitly adopt its own freshly loaded fingerprint; ordinary startup may not use that escape hatch. Releases append migrations and advance the version constants rather than edit an already applied migration.
 
 Startup completes migration and Book-lifecycle reconciliation before PostgREST serves requests. An incompatible version is a startup failure, not a degraded read-only mode. A clean encrypted cluster backup and restore is the rollback boundary for a committed forward migration.
 

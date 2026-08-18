@@ -1,8 +1,8 @@
-# Njord in One Page
+# Core Concepts
 
 Njord is a self-hosted system for keeping accounts and deriving financial and tax working papers from them. It is suitable for a household ledger, an organisation's books, or a small business whose jurisdiction is covered by an installed pack. It is not a bank feed, a tax adviser, or an electronic filing service.
 
-The central object is a **Book**: one self-contained set of accounts and transactions. Each Book has a name, an explicit owner or entity type, and a reporting currency. In the appliance, each Book is also a separate PostgreSQL database. That gives backup, access control, and direct SQL work a genuine ledger boundary.
+The central object is a **Book**: one self-contained set of accounts and transactions. Each Book has a name, an explicit owner or entity type, and a reporting currency. Books are isolated from one another and have separate access controls.
 
 ## The model
 
@@ -13,7 +13,7 @@ Four ideas explain most of Njord:
 | Account | A named place in which one kind of value is accumulated: a bank account, mortgage, salary, groceries, shareholding, or similar. |
 | Transaction | One economic event, with one date and description. |
 | Posting | One transaction line assigning part of the event to one account. |
-| Report | A dated SQL interpretation of the postings, such as a Balance Sheet or Profit & Loss report. |
+| Report | A dated interpretation of the postings, such as a Balance Sheet or Profit & Loss report. |
 
 A transaction contains at least two postings. For each commodity involved, its postings sum to zero. Paying GBP 86.45 for groceries therefore records both halves of the event:
 
@@ -42,12 +42,13 @@ An account is denominated in a commodity. Usually this is a currency, but it may
 
 ## The interface
 
-The unscoped workspace has **Books**, and **Admin** appears only to the installation-wide administrator. Opening a Book adds **Accounts**, **Journal**, and **Reports**:
+The navigation always includes **Books** and **Help**, while **Admin** appears only to the installation-wide administrator. Opening a Book adds **Accounts**, **Journal**, and **Reports**:
 
 - **Accounts** shows the hierarchy, balances, posting counts, and access to reconciliation. Selecting a posting account opens its register.
 - **Journal** shows every posting in conventional debit-and-credit form.
 - **Reports** presents the general reports and any reports enabled by a configured jurisdiction pack.
 - **Books** lists the available Books; each card opens that Book's settings and access administration. It is not a Book-selection dropdown.
+- **Help** opens this handbook in a new browser tab.
 
 These destinations and the Book, account, and report cards are ordinary links. Middle-click or Ctrl/Cmd-click uses an ordinary browser tab. The flag menu at the upper right changes display language between English, Panamanian Spanish, and Traditional Chinese; it does not change currencies or accounting facts.
 
@@ -57,8 +58,4 @@ Every Book has Balance Sheet, Net Worth, Trial Balance, Profit & Loss, and Cash 
 
 The packs add explicit identities, periods, mappings, checks, and working papers. They do not infer a jurisdiction from the Book's name or currency, and they do not turn draft figures into filed returns. Tax classifications can be subtler than the account tree, so the ledger remains authoritative while a pack supplies a separate reporting interpretation.
 
-## Why SQL matters
-
-PostgreSQL owns the accounting rules, validation, authorisation, labels, translations, and report definitions. PostgREST exposes that SQL API. Elm renders the page structures returned by the database and provides pleasant inline editing; it is not a second accounting engine. The same rules therefore apply to the Web UI, imports, and direct SQL access.
-
-Continue with [Touring the Demo Books](Touring-the-Demo-Books) or go directly to [Your First Transaction](Your-First-Transaction).
+Next: [Your First Transaction](Your-First-Transaction).
