@@ -149,7 +149,7 @@ Then perform a normal hard reload. If the HTTP health checks succeed but an inte
 
 ## Health and readiness differ
 
-`/healthz` answers whether the HTTP process is alive. `/readyz` additionally checks the control PostgREST adapter and control SQL path. It does not start or probe a Book adapter: that path is exercised only by a request for the particular Book. A healthy but unready appliance therefore points to the control-side PostgreSQL, migration, or PostgREST path; a Book-specific failure must be reproduced with a Book request and diagnosed in the labelled logs. Inspect container health and logs:
+`/healthz` answers whether the HTTP process is alive. `/readyz` additionally checks the control PostgREST adapter and control SQL path. It does not start or probe a Book adapter: that path is exercised only by a request for the particular Book. A healthy but unready appliance therefore points to the control-side PostgreSQL or PostgREST path; a Book-specific failure must be reproduced with a Book request and diagnosed in the labelled logs. Inspect container health and logs:
 
 ```sh
 docker inspect --format '{{json .State.Health}}' \
