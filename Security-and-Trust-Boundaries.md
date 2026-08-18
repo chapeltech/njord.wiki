@@ -88,7 +88,7 @@ Network SQL access is not shipped. Do not expose port 5432, add a password, or w
 
 The gateway uses GitHub's OAuth authorization-code flow. It generates unpredictable state and a PKCE verifier, signs a state cookie, fixes the callback from `NJORD_PUBLIC_URL`, and rejects state after ten minutes. It exchanges the returned code itself and asks GitHub for the user's numeric id and current login. OAuth access tokens are not stored in a Book or the control database.
 
-Admission is invitation-only. An operational invitation is anchored to the numeric GitHub id resolved at invitation time. A person who happens to acquire the same login later cannot consume that invitation. On first accepted login, control SQL atomically consumes the invitation, binds the numeric id to a stable Njord principal, and provisions a constrained PostgreSQL human role.
+Admission is invitation-only. An operational invitation is anchored to the numeric GitHub id resolved at invitation time. A person who happens to acquire the same login later cannot consume that invitation. Creating the invitation prepares the stable Njord principal and its constrained PostgreSQL human role. On first accepted login, control SQL atomically consumes the invitation and binds that principal to the verified GitHub identity.
 
 The role name is the normalised lowercase GitHub login at invitation creation. If the GitHub account is renamed, Njord updates the observed provider login but keeps the original PostgreSQL role and stable internal principal id. This preserves grants and audit identity. An unknown but correctly authenticated GitHub user receives no session or Book access.
 

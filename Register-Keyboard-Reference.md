@@ -7,7 +7,7 @@ and no transaction-local Save, Cancel, Preview, Add split, or Remove button.
 |---|---|
 | Click a transaction row | Selects it and replaces its display cells with inline controls. |
 | `Enter` | Records the complete active transaction. On success the register reloads canonical SQL data and folds the editor. |
-| `Tab` | Moves to the next field. In an expanded transaction, editing the final blank split materialises it and exposes another blank row. |
+| `Tab` | Moves to the next field. In an expanded transaction, editing the final blank split materialises it and exposes another blank row; tabbing forward from the final blank split's Withdrawal field records the transaction. |
 | `Shift+Tab` | Moves to the previous field. |
 | `Escape` | Restores the value that the current field had when it received focus. It does not cancel the whole transaction. |
 | Choose `-- Split Transaction --` | Expands simple input so every posting can be edited. Existing split transactions expand when selected. |

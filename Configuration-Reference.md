@@ -70,7 +70,7 @@ Changing `NJORD_ADMIN_GITHUB_LOGIN` does not rename an existing principal or tra
 | Path variable | Default host path | Contents |
 |---|---|---|
 | `NJORD_GITHUB_CLIENT_SECRET_FILE` | `./secrets/github_client_secret` | OAuth App client secret |
-| `NJORD_SESSION_SECRET_FILE` | `./secrets/session_secret` | At least 32 random bytes used to authenticate browser sessions |
+| `NJORD_SESSION_SECRET_FILE` | `./secrets/session_secret` | At least 32 random bytes used to sign and verify the temporary GitHub OAuth login state |
 | `NJORD_POSTGREST_JWT_SECRET_FILE` | `./secrets/postgrest_jwt_secret` | At least 32 random bytes used for the gateway-to-PostgREST role claim |
 
 Create the directory and secrets without printing them:

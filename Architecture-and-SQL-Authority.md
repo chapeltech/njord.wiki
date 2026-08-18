@@ -27,7 +27,7 @@ There are no Book-named tables or per-Book schemas. Every Book database has the 
 
 The control catalogue repeats a few Book identity fields for navigation. Those fields are a projection, not a second accounting record. The Book database remains authoritative for its display name, entity type, reporting-currency history, and archive state; the gateway refreshes the control projection from the Book's `book_identity` component after reads and mutations.
 
-This topology creates a useful hard boundary. A query against one Book cannot accidentally scan another Book's postings, and a Book can be backed up, restored, or removed as a physical ledger. The retained `book_id` columns are still valuable as referential-integrity fields and in portable exports, but they are guards rather than tenant selectors.
+This topology creates a useful hard boundary. A query against one Book cannot accidentally scan another Book's postings, and a Book can be addressed or removed as a physical ledger. The shipped backup and restore procedures nevertheless operate on the whole PostgreSQL cluster, not on one Book in isolation. The retained `book_id` columns are still valuable as referential-integrity fields and in portable exports, but they are guards rather than tenant selectors.
 
 ## The HTTP path
 

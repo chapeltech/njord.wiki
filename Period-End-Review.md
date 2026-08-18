@@ -56,7 +56,7 @@ The generic Pre-tax/Post-tax presentation is driven by each account’s user-sup
 Once satisfied:
 
 - record who performed the review, the date, the boundary, material judgements, and unresolved items outside the ledger;
-- export the reports or underlying data needed as evidence;
+- preserve the reports as printed or saved browser output, or extract the underlying data with trusted operator tooling;
 - take and test a database backup according to [Protecting and Maintaining Data](Protecting-and-Maintaining-Data); and
 - restrict write access appropriately while reports are being used externally.
 

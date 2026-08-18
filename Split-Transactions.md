@@ -62,7 +62,7 @@ Market valuations are separate dated facts used by reports. They do not manufact
 
 Split editing follows the same register contract as simple editing:
 
-- `Tab` and `Shift+Tab` traverse the inline fields;
+- `Tab` and `Shift+Tab` traverse the inline fields; forward `Tab` from the final blank split's Withdrawal field records the transaction;
 - `Enter` records the whole transaction;
 - `Escape` restores only the active field; and
 - selecting another row while the draft is dirty attempts one save before moving.

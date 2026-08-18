@@ -97,7 +97,7 @@ docker compose -f docker-compose.yml -f compose.github.yaml \
 
 ## A GitHub user remains pending
 
-“Pending” means there is an invitation but no completed identity binding. The invited person must sign in through GitHub. On the successful OAuth callback, Njord verifies the immutable GitHub numeric ID, consumes the invitation, creates or binds the principal, and provisions the constrained PostgreSQL role.
+“Pending” means there is an invitation but no completed identity binding. Preparing the invitation has already created the principal and constrained PostgreSQL role. The invited person must sign in through GitHub; on the successful OAuth callback, Njord verifies the immutable GitHub numeric ID, consumes the invitation, and binds that identity to the prepared principal.
 
 Check that the invitation names the current GitHub login and has not expired or been revoked. Do not admit an unexpected user merely to make the status change. An uninvited GitHub account receives no session or role.
 
@@ -107,7 +107,7 @@ Global admission and Book membership are separate. A successfully admitted user 
 
 Admin is an installation-wide grant. Book-level Admin does not imply it. Only principals recorded as global administrators receive the global Admin tab and API.
 
-On the first authenticated initialisation, the login in `NJORD_ADMIN_GITHUB_LOGIN` is invited and granted global Admin. Changing that variable later is not an administration-transfer mechanism. Sign in as an existing global administrator and manage users through Admin.
+On the first authenticated initialisation, the login in `NJORD_ADMIN_GITHUB_LOGIN` is invited and granted global Admin. Changing that variable later is not an administration-transfer mechanism. The browser Admin page can manage admissions but cannot promote another global administrator; transferring or adding that grant currently requires trusted-operator intervention outside the Web UI.
 
 ## A Book or country report is absent
 
@@ -149,7 +149,7 @@ Then perform a normal hard reload. If the HTTP health checks succeed but an inte
 
 ## Health and readiness differ
 
-`/healthz` answers whether the HTTP process is alive. `/readyz` additionally checks whether its required dependencies are ready to serve work. A healthy but unready appliance commonly indicates PostgreSQL, migration, PostgREST, or adapter startup trouble. Inspect container health and labelled logs:
+`/healthz` answers whether the HTTP process is alive. `/readyz` additionally checks the control PostgREST adapter and control SQL path. It does not start or probe a Book adapter: that path is exercised only by a request for the particular Book. A healthy but unready appliance therefore points to the control-side PostgreSQL, migration, or PostgREST path; a Book-specific failure must be reproduced with a Book request and diagnosed in the labelled logs. Inspect container health and logs:
 
 ```sh
 docker inspect --format '{{json .State.Health}}' \
