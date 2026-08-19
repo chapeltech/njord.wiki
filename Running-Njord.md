@@ -1,8 +1,8 @@
-# Running Njord
+# Local Installation and Operation
 
-Njord is distributed as one self-contained container. It runs PostgreSQL, PostgREST, the HTTP gateway, and the compiled Elm interface while keeping one durable PostgreSQL cluster in a Docker volume. The public image, `ghcr.io/chapeltech/njord`, contains Linux AMD64 and ARM64 variants; Docker selects the appropriate variant on an ordinary x86-64 machine, ARM64 Linux host, or Apple Silicon Mac.
+Njord is distributed as one container containing PostgreSQL, PostgREST, the HTTP gateway, compiled Elm interface, and Haskell `njord-price` client. One Docker volume holds the durable PostgreSQL cluster. The public image, `ghcr.io/chapeltech/njord`, has native Linux AMD64 and ARM64 variants; Docker selects the correct image on x86-64, ARM64 Linux, and Apple Silicon Macs.
 
-This chapter starts a local, populated demonstration. It is deliberately unauthenticated and must remain private to the machine. For real data or Internet access, use [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login).
+This chapter starts a local, populated demonstration. It is unauthenticated and must remain private to the machine. For real data or Internet access, use [Internet Deployment and GitHub Authentication](Internet-Deployment-and-GitHub-Login).
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ docker compose version
 
 The package is public, so an ordinary pull does not require a GitHub container-registry login. GitHub documents anonymous pulls for public container packages in its [Container registry guide](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
-## Start a populated local demonstration
+## Starting a populated demonstration
 
 Create your local configuration, pull the published image, and start it:
 
@@ -33,13 +33,13 @@ Then open:
 http://127.0.0.1:8080
 ```
 
-`NJORD_INSTALL_EXAMPLES=1` installs the demonstration Books only when the data volume is first initialised. It does not replace or repopulate an existing cluster. `NJORD_ALLOW_UNAUTHENTICATED=1` lets every request use the same demonstration identity; it provides neither personal identity nor isolation between visitors.
+`NJORD_INSTALL_EXAMPLES=1` installs demonstration Books only during first initialisation. `NJORD_ALLOW_UNAUTHENTICATED=1` gives every request the same identity, with no isolation between visitors.
 
-The Compose port mapping is intentionally `127.0.0.1`, not every host interface. Nevertheless, another container attached to the same Docker network can reach the service directly. Do not attach a public reverse proxy, publish the gateway more broadly, or use this mode for confidential data.
+Compose publishes only on `127.0.0.1`, but another container on the same Docker network can still reach the service. Never attach unauthenticated mode to a public reverse proxy or use it for confidential data.
 
 The demonstration Books contain invented people, identifiers, values, and deadlines and are intended only for exploration.
 
-## What Compose creates
+## Compose resources
 
 The base Compose file creates three durable or named objects:
 
@@ -53,7 +53,7 @@ The volume is the data. Keep its name stable. If `NJORD_DATA_VOLUME` is changed 
 
 PostgreSQL does not listen on an IP address, and Compose publishes no database port. It accepts only peer-mapped Unix-socket connections inside the appliance. PostgREST listeners are likewise internal. The only host mapping is the gateway’s loopback HTTP port.
 
-## Everyday commands
+## Common commands
 
 Show the running state and recent logs:
 
@@ -97,9 +97,26 @@ NJORD_INSTALL_EXAMPLES=1 NJORD_ALLOW_UNAUTHENTICATED=1 \
   docker compose up --no-build -d
 ```
 
-Alternatively, put those two demonstration values in `.env` on a machine which will never expose this instance. Do **not** add `--volumes` unless you have deliberately decided to destroy the cluster and have verified a recoverable backup.
+Alternatively, put those two demonstration values in `.env` on a machine which will never expose this instance. `docker compose down --volumes` destroys the cluster; use it only after verifying a recoverable backup.
 
-## Changing the local port or image
+## Valuation acquisition
+
+List the installed market and property providers:
+
+```sh
+docker compose exec njord njord-price providers
+```
+
+After a Book Admin configures valuation sources on the Book page, preview every due observation through the local PostgreSQL socket:
+
+```sh
+docker compose exec --user postgres njord \
+  njord-price sync --book BOOK_HANDLE --dry-run
+```
+
+Provider credentials are invocation-time environment variables. Remove `--dry-run` to record the complete batch. A failure records none of it; no fallback or background schedule is used. See [Valuation Sources and Price Synchronisation](Valuation-Sources-and-Price-Synchronisation).
+
+## Port and image selection
 
 Edit `.env` to change the host’s loopback port:
 
@@ -117,15 +134,15 @@ NJORD_IMAGE=ghcr.io/chapeltech/njord:latest
 
 `latest` is convenient for evaluation. Before entering real data, select a reviewed release tag or immutable digest. A digest identifies the exact image even if a tag later moves.
 
-## Startup is a checked operation
+## Startup validation
 
-On a new volume the entrypoint initializes PostgreSQL and loads the control and Book schemas. On every subsequent start it validates and applies ordered migrations before serving HTTP. A missing migration, changed checksum, database newer than the image, or failed migration stops startup rather than quietly serving an uncertain schema.
+On a new volume the entrypoint initializes PostgreSQL and loads the schemas. Later starts validate and apply ordered migrations before serving HTTP. A missing or changed migration, newer database, or failed migration stops startup.
 
-The container begins as root only to adopt the persistent volume and supervise initialisation. PostgreSQL and the lifecycle broker run as the operating-system user `postgres`; the gateway and PostgREST run as the less-privileged user `njord`. Compose makes the image filesystem read-only and supplies bounded temporary filesystems for `/run` and `/tmp`.
+The container begins as root to adopt the volume and supervise initialisation. PostgreSQL and the lifecycle broker then run as `postgres`; the gateway and PostgREST run as `njord`. The image filesystem is read-only, with bounded temporary filesystems for `/run` and `/tmp`.
 
-Book creation and deletion cross a PostgreSQL restriction: `CREATE DATABASE` and `DROP DATABASE` cannot occur inside an ordinary API transaction. The gateway therefore asks a private lifecycle broker to run fixed provisioning operations over a Unix socket. The broker accepts neither client SQL nor a shell command. A Book appears in the UI only after provisioning reaches `ready`, and startup reconciles recoverable interrupted lifecycle states.
+The private lifecycle broker performs fixed Book creation and deletion operations over a Unix socket; it accepts neither client SQL nor shell commands. A Book appears only after provisioning reaches `ready`, and startup reconciles interrupted lifecycle states.
 
-## Common start failures
+## Startup failures
 
 If the container exits immediately, inspect its logs:
 
@@ -138,7 +155,7 @@ Typical causes are:
 - **Authentication is incomplete.** Without the explicit local-demo switch, all GitHub OAuth values and secret files are required together. Partial OAuth configuration is rejected.
 - **Port 8080 is already in use.** Choose another `NJORD_HOST_PORT` in `.env`.
 - **The image cannot be pulled.** Confirm Internet access and the image name. The published package is public; a private fork needs registry credentials.
-- **A migration check failed.** Do not run fresh loaders over the existing volume or edit its migration ledger. Preserve logs and follow the restore or upgrade procedure in [Protecting and Maintaining Data](Protecting-and-Maintaining-Data).
+- **A migration check failed.** Do not run fresh loaders over the existing volume or edit its migration ledger. Preserve logs and follow the restore or upgrade procedure in [Backup, Restore, and Maintenance](Protecting-and-Maintaining-Data).
 - **The expected examples are absent.** Examples install only on first initialisation. An already initialised volume is left untouched.
 
-For all configuration variables, see [Configuration Reference](Configuration-Reference). For a service that friends can reach safely, continue with [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login).
+For all variables, see [Configuration Reference](Configuration-Reference). For authenticated deployment, continue with [Internet Deployment and GitHub Authentication](Internet-Deployment-and-GitHub-Login).

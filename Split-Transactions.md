@@ -17,11 +17,15 @@ If the whole GBP 1,200 were transferred to the mortgage liability, the transacti
 
 Open **A Demo Household → Accounts → Everyday Current Account**, then click a **Mortgage payment**. The summary row becomes editable and all of its postings appear below it, including the current-account posting. Each detail line has Memo, Account, Deposit, and Withdrawal fields.
 
+![An expanded mortgage transaction with principal and interest postings followed by a blank split row](images/split-transaction.png)
+
+*The mortgage payment expanded for inline editing.*
+
 The last detail line is always blank. It is an entry surface, not a saved posting. As soon as you edit it, that line becomes part of the draft and another blank line appears. There is no **Add split** or **Remove** button.
 
 Incomplete lines without both a real account and a non-zero amount are omitted from the mutation candidate. They are treated as unfinished register state, not as zero-valued postings. A malformed non-empty amount such as `12..3` is different: it remains an error rather than being silently discarded.
 
-## Turning a simple transaction into a split
+## Creating a split transaction
 
 In a new or existing simple row, open **Transfer** and select `-- Split Transaction --`. Njord expands the transaction in place. The account whose register is open is already one posting; use the detail rows to describe the counterpart postings.
 
@@ -35,7 +39,7 @@ For the mortgage example:
 6. Choose `Mortgage Interest` in that suggested row. Because it uses the same GBP commodity, the suggestion becomes the line's amount and a new blank row appears.
 7. Press `Enter` to record the complete transaction.
 
-The balancing amount comes from PostgreSQL's draft-balance function. Elm merely displays it. Until an account is selected, the suggestion has no account and is not a posting. Selecting an account in the suggested commodity promotes it into a real draft line. Selecting an account denominated in another commodity does not pretend that the quantities are interchangeable; its amount remains empty.
+PostgreSQL supplies the balancing suggestion. Until an account is selected, the suggestion is not a posting. Selecting an account in the suggested commodity promotes it into a draft line; selecting an account in another commodity leaves its amount empty.
 
 You can override a promoted amount. If, for example, the principal was actually GBP 790, change it and the final row will suggest the new GBP 410 remainder after the draft balance is refreshed.
 
@@ -58,7 +62,7 @@ A valuation rate is not itself permission to cancel unlike units. Five XAU and G
 
 Market valuations are separate dated facts used by reports. They do not manufacture balancing currency postings and do not rewrite the quantities held.
 
-## Keyboard and cancellation
+## Keyboard contract
 
 Split editing follows the same register contract as simple editing:
 
@@ -67,6 +71,6 @@ Split editing follows the same register contract as simple editing:
 - `Escape` restores only the active field; and
 - selecting another row while the draft is dirty attempts one save before moving.
 
-There is no transaction-wide Cancel button. If `Enter` is rejected, the values remain visible for correction. This keeps ordinary entry close to GnuCash's register style while retaining Njord's strict SQL validation.
+There is no transaction-wide Cancel button. A rejected `Enter` leaves the values visible for correction.
 
-Next: [Reconciliation](Reconciliation).
+Continue with [Reconciliation](Reconciliation).

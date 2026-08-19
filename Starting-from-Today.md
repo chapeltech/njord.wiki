@@ -1,10 +1,10 @@
-# Starting from Today
+# Opening Balances and Cutover
 
-You do not need to re-enter your entire financial life before using Njord. Choose a **cut-over date**, record what existed at that point, then enter ordinary activity from then onward.
+Choose a **cutover date**, record the financial position at that date, and enter subsequent activity. Earlier transaction-level history is optional.
 
-Suppose the Doodles Household starts on 1 September. Obtain source evidence as close to the cut-over as possible: bank and card statements, mortgage statement, investment holdings, outstanding invoices, and reliable records of major assets. The opening figures should describe one coherent instant, not balances collected casually across several weeks.
+For a 1 September cutover, obtain bank and card statements, mortgage statements, investment holdings, outstanding invoices, and reliable asset records at the close of 31 August. Opening figures must describe one coherent instant.
 
-## What an opening balance means
+## Opening-balance accounting
 
 When a posting account is added with a non-zero opening balance and date, Njord creates a balanced transaction against an Equity account named **Opening Balance**. It does not treat pre-Njord wealth as current-period income.
 
@@ -33,7 +33,7 @@ Use the ledger's ordinary sign convention when entering opening balances:
 
 An opening date is required with a non-zero balance. Use one consistent policy—for example, statement balances at the end of 31 August entered as the opening state for the 1 September cut-over—and document it.
 
-## A practical cut-over sequence
+## Cutover procedure
 
 1. Create the Book with the correct entity type and initial reporting currency.
 2. Build the account hierarchy before entering routine activity.
@@ -63,15 +63,15 @@ A particular house is normally a money-denominated fixed-asset account carrying 
 
 Njord can hold dated account valuations separately, such as an estate-agent estimate of GBP 425,000. The Balance Sheet continues to report the ledger basis; Net Worth can use the current valuation. Preserving both figures avoids silently turning an estimate into an accounting transaction.
 
-## Avoid common cut-over errors
+## Cutover errors
 
-- **Do not enter the same history twice.** If a bank opening balance already includes August's salary and purchases, do not also enter those August transactions unless you adjust the opening balance accordingly.
-- **Do not force the result to match by inventing income or expense.** Investigate omitted accounts and inconsistent dates.
-- **Do not net assets against liabilities.** Record the house and mortgage, or bank balance and overdraft, according to their real economic identities.
-- **Do not equate a market estimate with cost.** Use valuation data for estimates.
-- **Do not discard invoice identity.** A single opening receivables number may reproduce a Balance Sheet while losing who owes what and when it is due.
-- **Do not assume balanced means verified.** The generated entries balance automatically; their source figures still need review.
+- **Duplicate history:** an opening bank balance that includes August activity must not be combined with the same August transactions.
+- **Artificial balancing:** investigate omitted accounts and inconsistent dates instead of creating unexplained income or expense.
+- **Netting:** record a house and mortgage, or a bank balance and overdraft, under their distinct economic identities.
+- **Market estimates:** store estimates as valuations rather than historical cost.
+- **Lost invoice identity:** preserve debtor, creditor, due-date, and allocation detail where settlement must later be tracked.
+- **Unverified balances:** generated opening entries balance arithmetically; their source figures still require review.
 
 Every new posting begins unreconciled. Once the opening schedule has been checked against independent evidence, use the reconciliation workspace deliberately. The generated Opening Balance equity postings have no bank statement of their own, but they should still be reviewed as the counterparts of the verified opening schedule.
 
-Next: [Register and Journal](Register-and-Journal).
+Continue with the [Account Register and General Journal](Register-and-Journal).

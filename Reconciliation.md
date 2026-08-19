@@ -32,6 +32,10 @@ Open a Book and choose **Accounts → Reconcile**. You can also follow an indivi
 
 The page shows Date, Description, Account, Asset, Deposit, Withdrawal, and a **Reconciled** checkbox. Use the account filter to select the bank, card, loan, or other account represented by your evidence. The summary states how many displayed postings remain unreconciled.
 
+![The reconciliation workspace filtered to a credit-card account with one reconciled and two unreconciled postings](images/reconciliation.png)
+
+*A filtered statement-reconciliation checklist.*
+
 A disciplined statement review is:
 
 1. Obtain the statement from the institution rather than relying on a notification or memory.
@@ -43,7 +47,7 @@ A disciplined statement review is:
 
 The current workspace is intentionally a posting checklist. It does not yet ask for a statement end date and closing balance, calculate a statement difference, or preserve a named reconciliation session. Those features must not be assumed from the presence of checkboxes. The user remains responsible for proving that the reviewed set agrees with the source statement.
 
-## Where status appears
+## Status presentation
 
 The account register has no `R` column and no reconciliation controls. That separation keeps routine inline entry uncluttered.
 
@@ -51,7 +55,7 @@ The Accounts page reports unreconciled counts for accounts and groups. The Gener
 
 Njord has no separate “cleared” stage and no “resolved transaction” state. A posting is either marked unreconciled or reconciled. If an organisation needs a distinction between bank-pending, cleared, and formally reconciled, that is a future workflow rather than a hidden interpretation of the current checkbox.
 
-## What edits do
+## Effect of posting edits
 
 Reconciliation is preserved or reopened according to the fact changed:
 
@@ -63,11 +67,5 @@ Reconciliation is preserved or reopened according to the fact changed:
 The reason is that account and amount form the logical quantitative identity used by the replacement path. If a date correction invalidates your evidential comparison, untick the posting manually before reviewing it again; the database does not infer that policy.
 
 Deleting a posting deletes its reconciliation state. A newly introduced replacement posting starts unreconciled. These rules apply in SQL and through the Web UI.
-
-## The sparse SQL representation
-
-Internally, `unreconciled_postings` stores only open markers keyed by Book, transaction, and account. Presence means unreconciled; absence means reconciled. This inversion keeps the table sparse as work is completed and lets the posting's foreign key remove obsolete markers automatically.
-
-The checkbox presents the positive human statement—checked means reconciled—so direct SQL users should remember that deleting the marker is what performs that transition. Use the supported mutation where practical rather than manipulating markers by hand.
 
 Reconciliation is the last line of defence against omissions and duplications, but not against every classification error. After reconciling source accounts, review the relevant reports and supporting schedules as a separate period-end task.

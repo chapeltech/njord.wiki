@@ -1,12 +1,10 @@
-# Books, People, and Permissions
+# Book and Access Administration
 
-Njord separates the administration of the appliance from the administration of its ledgers. This matters because a person who owns one company’s books should not thereby control every person or every other Book on the server.
+Njord separates appliance administration from ledger administration. Ownership of one Book grants no authority over other Books or installation-wide identities.
 
-## The two administrative scopes
+## Administrative scopes
 
-An installation contains one **control database** and one physical PostgreSQL database for each **Book**.
-
-The control database contains the list of admitted people, the global-administrator grant, the Book catalogue, Book membership, and provisioning state. It contains no journal entries. Each Book database contains that Book’s accounts, transactions, reconciliation work, settings, and reports.
+An installation contains one control database and one physical PostgreSQL database per **Book**. The control database holds identities, global administration, the Book catalogue, membership, and provisioning state. Each Book database holds its ledger, settings, and reports.
 
 This distinction appears in the top navigation:
 
@@ -14,9 +12,9 @@ This distinction appears in the top navigation:
 - **Admin** manages installation-wide people and is visible only to a global administrator.
 - After you select a Book, **Accounts**, **Journal**, and **Reports** appear for that Book.
 
-Click a Book card to open its Book page. Because cards and navigation items are ordinary links, middle-click and the browser’s “open in new tab” command work normally. Separate browser tabs can therefore hold separate Books without application-level tabs.
+Book cards and navigation items are ordinary links, so middle-click and the browser’s “open in new tab” command can hold separate Books in separate tabs.
 
-There is a current exception for RO and RW members: the card routes through the Admin-only Book-settings/ACL composite and may return an authorisation error. The member still has the advertised accounting access; `/?page=accounts&book=HANDLE` opens it directly. This navigation defect is tracked in [Current Limitations and Future Work](Current-Limitations-and-Future-Work).
+Book cards currently route through an Admin-only settings component. RO and RW members can open their permitted accounting workspace directly at `/?page=accounts&book=HANDLE`; see [Current Limitations](Current-Limitations-and-Future-Work).
 
 ## Creating a Book
 
@@ -25,17 +23,17 @@ On **Books**, choose **Add book** and supply:
 | Field | Meaning |
 |---|---|
 | Identifier | The permanent database handle. It starts with a lowercase letter, contains only lowercase letters, digits, `_`, or `-`, and is at most 63 characters. |
-| Name | The editable name shown to people, such as `Doodles Household` or `Acme Plastics Ltd`. |
+| Book name | The editable name shown to people, such as `Doodles Household` or `Acme Plastics Ltd`. |
 | Owner or entity | Household, sole trader, partnership, company, charity, trust, or other organisation. |
 | Reporting asset | The initial currency in which reports are presented. |
 
 The identifier is also the physical PostgreSQL database name. Choose a short, durable handle such as `doodles` or `acme_plastics`; renaming the display name later does not rename the database. Njord rejects reserved or duplicate handles.
 
-Creation is a control-plane operation. Njord records the intent, provisions the database, loads its schema and standard account tree, assigns the creator **Admin** access, and exposes the Book only when it is ready. The control catalogue’s default creation limit is 32 Books, matching the gateway’s default capacity of 32 resident Book adapters. Raising either limit is an operator capacity decision, not an ordinary Book setting.
+Creation provisions the database, loads its schema and standard account tree, assigns the creator **Admin**, and exposes the Book when ready. The default limit is 32 Books, matching the gateway's resident-adapter capacity; changing it is an operator capacity decision.
 
-A new Book defaults to a household and GBP only as form defaults. Njord never guesses a country pack from the Book’s name or currency. Business and jurisdiction settings are explicit; see [How Jurisdiction Packs Work](How-Jurisdiction-Packs-Work).
+A new form defaults to household and GBP. Country-pack activation is explicit and never inferred from a Book’s name or currency; see [Jurisdiction Pack Model](How-Jurisdiction-Packs-Work).
 
-## Book settings and lifecycle
+## Settings and lifecycle
 
 The Book page combines two kinds of data: ledger settings from the selected Book database and its access list from the control database. Only a Book Admin can change these administrative settings.
 
@@ -46,27 +44,31 @@ Reporting currency has history rather than a destructive conversion:
 - Before the first transaction, changing it replaces the initial currency and updates matching standard accounts.
 - After transactions exist, a change needs an effective date no later than today. Old entries are not redenominated; dated reports use the currency applicable on their date.
 
-Moving country therefore does not require rewriting history. It may require new accounts, valuation data, and a deliberately configured jurisdiction pack. Read [Commodities, Valuation, and Net Worth](Commodities-Valuation-and-Net-Worth) before using a non-currency commodity or valuing assets across currencies.
+Moving country does not require rewriting history. It may require new accounts, valuation data, and an explicitly configured jurisdiction pack. Read [Asset Valuation and Net Worth](Commodities-Valuation-and-Net-Worth) before using a non-currency commodity or valuing assets across currencies.
 
-Archiving a Book is reversible. An archived Book remains addressable and can be restored from its Book page. Permanent deletion is deliberately harder: first archive the Book, then type its exact display name. Deletion removes the whole physical database and its catalogue entry. It is recoverable only from a cluster backup, so verify the procedure in [Protecting and Maintaining Data](Protecting-and-Maintaining-Data) first.
+### Valuation sources
 
-## People are installation-wide identities
+Book Admins configure valuation sources on the Book page. A market source maps a provider instrument to a commodity and records the selected field, quoted units, scaling, conversion asset, and refresh interval. A property source maps a provider and its evidence inputs to one fixed-asset account. SQL restricts providers to their supported asset classes and validates every accounting choice.
+
+Saving a source performs no network request. Run `njord-price sync --book HANDLE` explicitly; it uses the configured provider without fallback and records the complete batch in one transaction. See [Valuation Sources and Price Synchronisation](Valuation-Sources-and-Price-Synchronisation).
+
+Archiving is reversible. Permanent deletion first requires archiving and entry of the exact display name. It removes the physical database and catalogue entry and is recoverable only from a cluster backup. Verify the procedure in [Backup, Restore, and Maintenance](Protecting-and-Maintaining-Data) first.
+
+## Installation-wide identities
 
 Njord authenticates a person through GitHub but keys that identity by GitHub’s immutable numeric account ID. A changed GitHub login can update the displayed login without turning the person into somebody else.
 
-At invitation time Njord also creates a PostgreSQL role whose name is the normalised GitHub login then in use. That role name is deliberately permanent even if the GitHub login later changes. The UUID shown internally is an implementation identity; neither it nor a database role name is an accounting field.
+At invitation time Njord creates a PostgreSQL role named from the current normalised GitHub login. That role name remains permanent after a GitHub rename. The internal UUID and database role are implementation identities, not accounting fields.
 
-The packaged appliance does **not** expose PostgreSQL over the network. These PostgreSQL roles still form the database authorisation boundary used by PostgREST. They also preserve a coherent design for a future, separately secured direct-SQL facility; no password-based network SQL service exists today.
+PostgreSQL roles form the PostgREST authorisation boundary. The appliance exposes no network SQL service.
 
-## Global Admin and Book Admin are different
+## Administrative roles
 
-A **global administrator** may open the installation-wide Admin page, invite a person without giving them a Book, and disable or re-enable ordinary admitted people. Global Admin does not automatically confer access to every Book.
+A **global administrator** may open Admin, invite a person without granting a Book, and disable or re-enable admitted people. This grants no automatic Book access. A **Book Admin** manages one Book’s settings and membership but receives no global administration.
 
-A **Book Admin** manages one Book’s settings and membership. Book Admin does not confer global administration and does not reveal the global Admin page.
+At authenticated startup, Njord ensures that `NJORD_ADMIN_GITHUB_LOGIN` has a prepared identity or invitation, resolving it through GitHub only when necessary, then re-enforces global administration. Changing the setting adds the new principal without revoking the previous Admin. Creating a Book makes its creator a Book Admin. The web interface does not promote global administrators; that remains startup configuration or a trusted-operator operation outside ordinary Book administration.
 
-The initial login named by `NJORD_ADMIN_GITHUB_LOGIN` is invited and granted global administration during the first authenticated start. Creating a Book makes its creator a Book Admin. The web interface does not promote additional global administrators; that remains a trusted-operator operation outside ordinary Book administration.
-
-## Per-Book access levels
+## Book access levels
 
 Open a Book and use its **Access** section to add a GitHub login or change an existing member.
 
@@ -80,14 +82,14 @@ RW is intentionally not blanket table ownership. New tables remain read-only unt
 
 Every Book must retain at least one Admin. The interface prevents you from demoting or removing yourself; use another Book Admin to do that. Removing Book access does not remove the person from other Books or from the installation’s admitted-person list.
 
-## Invitations and status
+## Invitation lifecycle
 
-There are two useful invitation paths:
+There are two invitation paths:
 
 1. A global administrator enters a GitHub login on **Admin**. The person is admitted to the installation but receives no Book access.
 2. A Book Admin enters a GitHub login in a Book’s Access section and chooses RO, RW, or Admin. This admits the identity if necessary and assigns that Book membership.
 
-In both cases the gateway resolves the login through GitHub before SQL records the invitation. The invitation is anchored to the returned numeric GitHub ID, not merely to a spelling that another account might later acquire.
+In both cases the gateway resolves the login through GitHub before SQL records the invitation. The invitation is anchored to the returned numeric GitHub ID rather than a mutable login.
 
 The status **Pending** means the invited GitHub identity has not yet completed its first successful Njord OAuth login. On that callback Njord binds the authenticated numeric ID to the prepared principal and the status becomes **Active**. A person who was not invited receives neither a session nor access to a Book.
 
@@ -95,9 +97,9 @@ Other statuses have literal meanings: **Disabled** is an administrator-enforced 
 
 Disabling an ordinary person on Admin is stronger than removing one Book membership. It revokes their web sessions, prevents their PostgreSQL role from logging in, removes its effective Book capability memberships, and terminates existing database sessions. Re-enabling restores only the Book memberships still present in the control catalogue. A global administrator cannot disable themselves or another global administrator through this page.
 
-## A practical sharing sequence
+## Sharing example
 
-Suppose Priya owns `acme_plastics` and wants Sam to enter purchases while Jo reviews the year end.
+Priya owns `acme_plastics`; Sam enters purchases and Jo reviews the year end.
 
 1. Priya opens **Books**, then **Acme Plastics**, then the Access section.
 2. She adds Sam’s exact GitHub login as **RW** and Jo’s as **RO**.
@@ -105,4 +107,4 @@ Suppose Priya owns `acme_plastics` and wants Sam to enter purchases while Jo rev
 4. Sam can edit the ledger but cannot change the reporting currency, configure a country pack, or alter membership. Jo can inspect reports and evidence without writing.
 5. If Sam leaves, Priya removes Sam from this Book. If Sam must lose access to the entire installation, a global administrator disables Sam on **Admin**.
 
-Permissions limit who may act; they do not replace review, backups, or separation of duties. Continue with [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login) for authentication setup and [Security and Trust Boundaries](Security-and-Trust-Boundaries) for the enforcement model.
+Permissions limit who may act; they do not replace review, backups, or separation of duties. Continue with [Internet Deployment and GitHub Authentication](Internet-Deployment-and-GitHub-Login) for authentication setup and [Security Architecture](Security-and-Trust-Boundaries) for the enforcement model.

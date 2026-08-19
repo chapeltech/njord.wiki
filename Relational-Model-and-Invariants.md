@@ -1,4 +1,4 @@
-# Relational Model and Invariants
+# Database Model and Invariants
 
 Njord's core ledger is small: a Book has accounts; a transaction has postings; each posting affects one account by an exact signed amount. Most of the surrounding schema either protects those relationships or attaches additional facts without duplicating the ledger amount.
 
@@ -25,9 +25,11 @@ Entity type is explicit. A USD Book is not thereby Panamanian, and a GBP Book is
 
 `asset` contains units of account: currencies, metals, securities, and similar commodities. Accounts carry an `atype`, so a bank account might be denominated in GBP while a holding account is denominated in XAU or shares. Numeric amounts use exact PostgreSQL `NUMERIC`, never binary floating point; posting amounts must be finite and non-zero.
 
-`valuations` stores positive, dated unit rates from one asset to another. It permits only one rate for a source, destination, and timestamp. `account_valuations` is deliberately different: it stores the total observed value of one specific fixed-asset account, such as a particular house. Such a house is not modelled as one fungible unit of a fabricated “HOUSE” commodity.
+`valuations` stores dated unit rates from one asset to another. A zero rate is accepted only when immutable evidence identifies a worthless non-currency instrument; zero currency-conversion rates remain invalid. Each source, destination, and timestamp has at most one canonical rate. `account_valuations` is different: it stores the total observed value of one specific fixed-asset account, such as a particular house. Such a house is not modelled as one fungible unit of a fabricated “HOUSE” commodity.
 
 An account valuation may refer only to a non-placeholder Asset account whose kind is `fixed_asset`. A commodity valuation does not alter ledger quantity, and an account valuation does not post a revaluation transaction. Net Worth may use them; ordinary book-value statements continue to use postings.
+
+`asset_valuation_sources` and `account_valuation_sources` define how external evidence maps to those canonical values. `valuation_observations` is the append-only evidence log: provider, timestamps, quote basis, raw fields, provenance, and model metadata. Typed SQL functions validate observations against the active source mapping before updating `valuations` or `account_valuations`. The acquisition program transports evidence; SQL retains selection, scaling, conversion, and report policy.
 
 ## Accounts: class, kind, and hierarchy
 

@@ -1,4 +1,4 @@
-# Transaction Pattern Cookbook
+# Transaction Patterns
 
 These examples show the shape of common entries. They are patterns, not a substitute for deciding what actually happened. Dates, evidence, tax treatment, currency conversion, and the distinction between an expense and an asset still require facts.
 
@@ -61,7 +61,7 @@ When the customer pays:
 | Bank | £1,000 | |
 | Accounts receivable | | £1,000 |
 
-Income is recorded once, when recognised. The receipt merely exchanges a claim on the customer for cash. Business Books may link the first control-account posting to an invoice and allocate the second posting to it; see [Sales and Purchases Across Time](Sales-and-Purchases-Across-Time).
+Income is recorded once, when recognised. The receipt exchanges a claim on the customer for cash. Business Books may link the first control-account posting to an invoice and allocate the second posting to it; see [Receivables, Payables, and Accrual Accounting](Sales-and-Purchases-Across-Time).
 
 ## A purchase paid immediately
 
@@ -145,7 +145,7 @@ This records an Asset rather than consuming £12,000 as an immediate operating e
 | Depreciation expense | £200 | |
 | Accumulated depreciation | | £200 |
 
-Njord does not create depreciation merely because time passes. A dated market estimate is also not a depreciation posting; see [Expenses, Evidence, and Long-Lived Assets](Expenses-Evidence-and-Long-Lived-Assets).
+Njord does not create depreciation merely because time passes. A dated market estimate is also not a depreciation posting; see [Expense Evidence and Capital Expenditure](Expenses-Evidence-and-Long-Lived-Assets).
 
 ## A prepayment
 
@@ -199,7 +199,7 @@ Buying a £300,000 property using £75,000 cash and a £225,000 mortgage:
 
 The property is one identifiable fixed asset; it need not be represented as 300,000 currency-like units. A later external estimate belongs in the account-valuation side table and affects valuation-aware Net Worth, not the historical-cost Balance Sheet. Mortgage principal and interest remain separate when payments are recorded.
 
-## Before recording an unfamiliar pattern
+## Transaction analysis checklist
 
 Ask four questions:
 
@@ -210,4 +210,4 @@ Ask four questions:
 
 Then enter one balanced transaction whose postings answer those questions. A balanced entry is structurally valid; it is not automatically factually or legally correct.
 
-For keyboard behaviour, see the [Register Keyboard Reference](Register-Keyboard-Reference). For the principles behind the entries, begin with [Your First Transaction](Your-First-Transaction).
+For keyboard behaviour, see the [Register Keyboard Reference](Register-Keyboard-Reference). For the principles behind the entries, begin with [Recording a Transaction](Your-First-Transaction).

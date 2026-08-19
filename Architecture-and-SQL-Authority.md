@@ -1,8 +1,8 @@
-# Architecture and SQL Authority
+# System Architecture
 
-Njord treats PostgreSQL as the application, not merely as its persistence layer. The schema owns accounting rules, authorisation, mutations, page models, report definitions, labels, and validation. PostgREST translates HTTP requests into calls on that SQL surface. Elm renders the result and supplies interaction mechanics; it does not decide whether a transaction balances, which reports a Book may use, or what a field means.
+PostgreSQL owns accounting rules, authorisation, mutations, page models, report definitions, labels, and validation. PostgREST translates HTTP requests into calls on that SQL surface. Elm renders the result and supplies interaction mechanics.
 
-The dependency direction is deliberately one-way:
+The dependency direction is one-way:
 
 ```text
 Elm presentation
@@ -12,9 +12,9 @@ Elm presentation
                 -> private views and base tables
 ```
 
-This matters beyond aesthetics. A direct `psql` user, an import, the web application, and a future client all encounter the same constraints and calculations. A client-side check may improve feedback, but it cannot be the only thing preventing invalid accounting data.
+A direct `psql` user, an import, the web application, and a future client therefore encounter the same constraints and calculations. Client-side checks may improve feedback but cannot establish validity.
 
-## One cluster, several databases
+## Database topology
 
 An installation has one PostgreSQL cluster, one control database, and one physical database for each Book.
 
@@ -27,9 +27,9 @@ There are no Book-named tables or per-Book schemas. Every Book database has the 
 
 The control catalogue repeats a few Book identity fields for navigation. Those fields are a projection, not a second accounting record. The Book database remains authoritative for its display name, entity type, reporting-currency history, and archive state; the gateway refreshes the control projection from the Book's `book_identity` component after reads and mutations.
 
-This topology creates a useful hard boundary. A query against one Book cannot accidentally scan another Book's postings, and a Book can be addressed or removed as a physical ledger. The shipped backup and restore procedures nevertheless operate on the whole PostgreSQL cluster, not on one Book in isolation. The retained `book_id` columns are still valuable as referential-integrity fields and in portable exports, but they are guards rather than tenant selectors.
+This topology prevents a query against one Book from scanning another Book's postings. Backup and restore operate on the complete PostgreSQL cluster because identities and access grants reside in the control database. Retained `book_id` columns provide referential-integrity guards and support portable exports; they are not tenant selectors.
 
-## The HTTP path
+## Request path
 
 PostgREST connects to one database at a time. Njord therefore runs one control adapter and starts a Book adapter on demand for each active Book. Book adapters use small pools and remain resident until application shutdown or Book deletion.
 
@@ -55,14 +55,14 @@ Each Book also has three deterministic `NOLOGIN`, `NOINHERIT` capability roles. 
 | Control membership | Book capability | Meaning |
 | --- | --- | --- |
 | `viewer` | RO | Read Book data and stable report/page functions |
-| `editor` | RW | RO plus accounting mutations and a deliberately enumerated set of writable tables and account columns |
+| `editor` | RW | RO plus accounting mutations and an enumerated set of writable tables and account columns |
 | `owner` | Admin | Full Book-table mutation and Book identity, pack, currency, archive, and deletion administration |
 
 Changing `njord_control.book_memberships` changes the human role's capability membership in the same PostgreSQL transaction. Web requests use a short-lived signed role claim so PostgREST performs `SET LOCAL ROLE`; direct SQL uses the same human role and reaches the same grants. Global administration is a separate grant and is never implied by owning a Book.
 
-Njord currently does not use row-level security policies to separate Books or users. Separation comes from physical databases, database `CONNECT`, capability-role membership, schema/table/column/routine grants, and capability checks inside SQL functions. Human and capability roles are nevertheless created with `NOBYPASSRLS`, so adding a carefully designed policy later would not be silently defeated. The present design must not be described as RLS-based tenancy.
+Njord does not use row-level security policies to separate Books or users. Separation comes from physical databases, database `CONNECT`, capability-role membership, schema/table/column/routine grants, and capability checks inside SQL functions. Human and capability roles have `NOBYPASSRLS`, preserving the option to add policies later. The present design is not RLS-based tenancy.
 
-## Loading a database
+## SQL load order
 
 The ordered loaders make dependencies visible. `sql/control.sql` resets and loads:
 
@@ -86,26 +86,30 @@ reference-data.sql
 updating.sql
 reports.sql
 api-foundation.sql
+valuation-sources.sql
 uk-business.sql
 panama.sql
 taiwan.sql
 jurisdictions.sql
 api.sql
+valuation-sync.sql
 ```
 
 `examples/new-book.sql` invokes that loader, creates the one Book through SQL, and then loads `book-database.sql` to seal its physical identity and install clean direct-SQL views and overloads. The control and Book loaders are production definitions. Demonstration facts live under `examples/`, not under `sql/`.
 
-Pack order is intentional. Core tables and report helpers exist before a pack loads; all packs exist before `jurisdictions.sql` installs cross-pack exclusivity; and all catalogue and row contracts exist before `api.sql` composes them.
+Core tables and report helpers precede the packs. `jurisdictions.sql` installs cross-pack exclusivity after every pack exists. `api.sql` composes their catalogue and row contracts, then `valuation-sync.sql` adds the provider configuration and synchronisation surface against the completed API.
 
-## Necessary non-SQL work
+## Transport and lifecycle components
 
-SQL authority is not a claim that PostgreSQL should terminate OAuth or supervise operating-system processes. The current JavaScript gateway serves the compiled Elm files, performs GitHub OAuth, signs short-lived PostgREST claims, routes requests, and supervises adapters. A narrow lifecycle broker creates and drops physical databases because PostgreSQL cannot run `CREATE DATABASE` or `DROP DATABASE` inside the transaction surrounding a PostgREST RPC.
+The JavaScript gateway serves compiled Elm files, performs GitHub OAuth, signs short-lived PostgREST claims, routes requests, and supervises adapters. A narrow lifecycle broker creates and drops physical databases because PostgreSQL cannot run `CREATE DATABASE` or `DROP DATABASE` inside a PostgREST transaction.
 
 Those components may transport verified identity and invoke fixed operations. They may not calculate accounting values, choose accounts, synthesize report rows, or reinterpret validation. Book creation and deletion use explicit `provisioning`, `ready`, and `deleting` states so their unavoidable cross-database steps can be reconciled after a crash.
 
-The supported appliance packages PostgreSQL, PostgREST, the gateway, broker, and compiled Elm into one image, while retaining these process boundaries. PostgreSQL is the only durable component and listens only on its private Unix socket. External TLS termination is an operator concern.
+`njord-price` is a modular Haskell acquisition program in the same image. It authenticates to providers, obtains and caches typed observations, and submits them to SQL. PostgreSQL selects fields, applies units and scaling, enforces freshness and foreign-exchange policy, records provenance, and updates canonical valuations. The explicit `sync --book` command performs no provider fallback and writes its complete batch in one database transaction; no background scheduler runs.
 
-## What “SQL is authoritative” requires
+The appliance retains these process boundaries in one image. PostgreSQL is the only durable component and listens only on its private Unix socket. The operator terminates public TLS outside the appliance.
+
+## SQL authority contract
 
 A feature is complete only when its durable model, invariants, mutation path, canonical read/page surface, and SQL tests exist. REST tests should prove faithful transport, and browser tests should prove interaction and display. Neither layer may compensate for a missing database rule.
 

@@ -1,4 +1,4 @@
-# Country Pack Scope Matrix
+# Jurisdiction Pack Scope
 
 Country packs extend one Book; they do not change the meaning of the core ledger. Activation is explicit, and reporting currency alone never selects a jurisdiction.
 
@@ -57,4 +57,4 @@ These deeper tables are production schema, not demo data, but most currently req
 
 No “Ready” state crosses this boundary. Readiness means that the minimum structural prerequisites exist; a report's validation messages, unmapped activity, unsupported regimes, missing evidence, and professional judgement still matter.
 
-See [How Jurisdiction Packs Work](How-Jurisdiction-Packs-Work) for the shared design, then the [UK](UK-Company-Pack), [Panama](Panama-Business-and-Property-Pack), or [Taiwan](Taiwan-Business-and-Manufacturing-Pack) chapter for the exact workflow and report inventory.
+See the [Jurisdiction Pack Model](How-Jurisdiction-Packs-Work), then the [United Kingdom](UK-Company-Pack), [Panama](Panama-Business-and-Property-Pack), or [Taiwan](Taiwan-Business-and-Manufacturing-Pack) chapter for the exact workflow and report inventory.

@@ -1,10 +1,10 @@
-# Expenses, Evidence, and Long-Lived Assets
+# Expense Evidence and Capital Expenditure
 
-A bank statement proves that money moved. It usually does not prove why it moved, whether the purchase was for the business, what indirect tax was charged, or whether the purchase should be consumed as an expense or retained as an asset. Useful business books therefore preserve both the accounting entry and the evidence needed to interpret it.
+A bank statement establishes that money moved. It does not usually establish business purpose, indirect tax, or whether a purchase is an expense or asset. Njord therefore keeps three linked records: authoritative ledger postings, factual evidence metadata, and explicit jurisdiction mappings.
 
-Njord keeps those concerns connected but distinct. The ledger is the source of monetary truth. Evidence metadata annotates ledger transactions and lines. Jurisdiction mappings supply tax meaning explicitly.
+The ledger transaction can be entered in the browser. Structured vendor and expense-evidence records currently lack complete browser editors and require authorised SQL; see [Current Limitations](Current-Limitations-and-Future-Work).
 
-## What the generic expense record contains
+## Expense evidence
 
 A normal balanced transaction may be annotated with a *business expense* record containing:
 
@@ -15,22 +15,22 @@ A normal balanced transaction may be annotated with a *business expense* record 
 - free-form notes; and
 - line-level net, VAT, gross, business-use fraction, and notes.
 
-The receipt URI is a reference to evidence, not a promise that Njord has archived the underlying document. Your deployment and backup procedure must preserve whatever the URI points to.
+The receipt URI references evidence; Njord does not archive the document. Backup procedures must preserve the referenced object.
 
-Line metadata is useful when a single document contains several accounting treatments. A hotel invoice, for example, might contain accommodation, the traveller's meal, client hospitality, parking, and VAT. Those facts do not belong in one opaque “Travel” number if they will require different review later.
+Line metadata separates treatments on one document, such as accommodation, employee subsistence, client hospitality, parking, and VAT on a hotel invoice.
 
-The generic tables deliberately do not calculate tax from these fields and do not replace posting amounts. They permit partial evidence: an old bank transaction can exist before its receipt is found. Missing or inconsistent factual metadata therefore calls for review; it does not mutate an otherwise valid ledger transaction.
+These fields neither calculate tax nor replace posting amounts. Partial evidence is permitted; missing or inconsistent metadata creates review work without changing a valid ledger transaction.
 
-## Vendors and trade parties are different records
+## Counterparty records
 
 Njord currently has two generic counterparty concepts:
 
 - a **vendor** identifies the supplier attached to expense evidence; and
 - a **trade party** is a customer or supplier used by the invoice-allocation and ageing model.
 
-They serve different relationships and are not automatically the same row. A cash purchase may need a vendor but no payable invoice. A supplier invoice which remains outstanding needs a trade party; it may also carry expense evidence. Avoid assuming that similar names establish a database relationship.
+The records are not automatically linked. A cash purchase may require only a vendor. An outstanding supplier invoice requires a trade party and may also carry expense evidence. Similar names do not establish identity.
 
-## Business purpose and business use
+## Business purpose and use
 
 The business purpose should explain the connection between the purchase and the activity, not merely repeat the account name. “Dinner” says little; “meal for two employees travelling to the Bristol conference” is reviewable. “Client entertainment” is likewise more useful when it identifies the client and occasion.
 
@@ -49,13 +49,13 @@ Suppose one card payment covers:
 
 Record one balanced split transaction, but use separate expense and tax-control lines. Attach the common vendor, invoice, receipt, and trip purpose to the transaction; attach the relevant net/VAT/gross and business-use facts to each line. Then map the expense accounts separately under the applicable country pack.
 
-This preserves the economic fact that one card payment occurred while preventing the different treatments from being averaged into an unexplained number.
+The ledger retains one card payment while each component remains independently reviewable.
 
-## Revenue expense or capital asset?
+## Revenue and capital expenditure
 
 A *revenue expense* is consumed in earning income over the ordinary operating period: routine repairs, rent, consumables, and professional fees are common examples. A *capital expenditure* acquires or substantially improves a resource expected to benefit more than one period: machinery, a building, or a major improvement may qualify.
 
-The distinction is about the nature of the expenditure, not its payment method and not merely its size.
+Classification follows the nature of the expenditure, not its payment method or size alone.
 
 | Event | Typical accounting treatment |
 |---|---|
@@ -66,7 +66,7 @@ The distinction is about the nature of the expenditure, not its payment method a
 | Repay mortgage principal | Reduce the liability |
 | Pay mortgage interest | Record an expense |
 
-Borderline cases require facts and judgement. The same contractor's invoice may contain both a repair and an improvement, so splitting it between accounts can be more faithful than choosing one label for the whole document.
+An invoice may contain both repair and improvement work. Split such amounts when their treatments differ.
 
 In Njord, an account's financial-statement class and operational kind are separate. A machine or building is normally a non-placeholder Asset account with the `fixed_asset` kind. That classification makes it available to fixed-asset and valuation-aware reports; it does not decide its tax treatment.
 
@@ -89,9 +89,9 @@ This is why a house can have all of the following at once:
 - a mortgage liability with separate principal and interest entries; and
 - dated external valuation observations.
 
-The [Balance Sheet and Equity](Balance-Sheet-and-Equity) uses posted accounting values. [Commodities, Valuation, and Net Worth](Commodities-Valuation-and-Net-Worth) explains why Net Worth may use a different current estimate.
+The [Balance Sheet](Balance-Sheet-and-Equity) uses posted accounting values. [Asset Valuation and Net Worth](Commodities-Valuation-and-Net-Worth) explains why Net Worth may use a different current estimate.
 
-## What the shipped packs add
+## Jurisdiction extensions
 
 The generic evidence model contains facts. Country packs add explicit classifications and specialist schedules:
 
@@ -99,17 +99,17 @@ The generic evidence model contains facts. Country packs add explicit classifica
 - The **Panama property extension** maps accounts to a particular property and to repair, capital-improvement, depreciation, or manual-review treatments. Its Repairs vs Capital Schedule exposes posting-level classifications; it does not decide whether the legal facts make a cost deductible.
 - The **Taiwan manufacturing extension** has explicit equipment records for machines, moulds, and auxiliary equipment, with acquisition facts and links to asset, accumulated-depreciation, and depreciation-expense accounts. Its equipment register derives cost and depreciation from the ledger.
 
-In every case, operational metadata explains the postings. It does not replace them.
+Operational metadata explains, but never replaces, postings.
 
 ## Indirect-tax evidence
 
-Net, tax, and gross amounts are worth retaining because they let a reviewer compare the document with the ledger and the relevant VAT, ITBMS, or business-tax treatment. But the presence of a VAT number or a tax amount on a receipt does not by itself make the tax recoverable.
+Retain net, tax, and gross amounts so that documents can be compared with ledger and indirect-tax treatment. A tax number or tax amount does not establish recoverability.
 
 For example, client hospitality may be a genuine company expense supported by a perfect receipt while its input tax or income-tax deduction is restricted. Conversely, a capital purchase may carry recoverable input tax even though the net cost belongs on the Balance Sheet rather than in the current-period Profit & Loss.
 
-Record the evidence as it exists. Put accounting amounts in the correct ledger accounts. Apply jurisdiction mappings separately. This avoids changing historical facts merely because a later tax review reaches a different conclusion.
+Record factual evidence, post the accounting treatment, and apply jurisdiction mappings separately. A later tax conclusion must not rewrite historical facts.
 
-## A practical evidence standard
+## Evidence checklist
 
 For a material purchase, aim to make the following recoverable without relying on memory:
 
@@ -125,6 +125,6 @@ For a material purchase, aim to make the following recoverable without relying o
 | How was it accounted for? | Balanced ledger postings |
 | How is it treated for a particular regime? | Country-pack mappings |
 
-Good evidence cannot make a wrong entry correct, and a balanced entry cannot make weak evidence adequate. The two reinforce one another when they remain separately visible.
+Evidence and accounting entries require separate review: neither validates the other.
 
-Next: [Accounting Profit and Taxable Profit](Accounting-Profit-and-Taxable-Profit).
+Continue with [Accounting Profit and Taxable Profit](Accounting-Profit-and-Taxable-Profit).

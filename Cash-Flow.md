@@ -1,10 +1,10 @@
-# Cash Flow
+# Cash Flow Statement
 
-A Cash Flow report explains changes in cash during a period. It is neither a list of all transactions nor another form of the Profit & Loss report. Its purpose is to show where cash came from, where it went, and whether the opening balance reconciles to the closing balance.
+A Cash Flow statement reports cash sources, uses, and the reconciliation from opening to closing cash during a period.
 
 Profit records Income and Expenses when posted; cash flow records movements involving accounts explicitly designated as cash or cash equivalents. A profitable business can consume cash while customers remain unpaid, and a loss-making business can receive cash by borrowing.
 
-## The three activities
+## Activity classification
 
 Njord groups the non-cash side of each cash transaction by account class:
 
@@ -36,7 +36,7 @@ If no account has been marked, the report page says:
 
 This explicit configuration prevents a house, trade receivable, gold holding, or machine from being mistaken for cash merely because it is an Asset.
 
-## A direct, mechanical report
+## Direct classification method
 
 The generic Cash Flow report uses a deliberately simple classification rule: it looks at the account class of every non-cash posting in a transaction containing cash. It does not maintain a separate cash-flow category, infer intent from descriptions, or construct an indirect statement beginning with accounting profit.
 
@@ -44,7 +44,7 @@ That rule is transparent, but not sufficient for every formal reporting case. In
 
 Review such rows before using the report externally. The report describes the current SQL rule exactly; it is not yet a substitute for a standards-specific cash-flow mapping.
 
-## Reconciliation within the report
+## Cash reconciliation
 
 The final section shows:
 
@@ -66,8 +66,8 @@ If a required rate is missing, the affected result remains unknown and the page 
 
 The generic table includes columns labelled Pre-tax and Post-tax because it shares a report vocabulary with other statements. The current Cash Flow implementation leaves Pre-tax empty and puts the full converted cash movement in Post-tax; it does **not** apply the account `pretax` factor or calculate tax paid.
 
-## Cash flow versus profit
+## Relationship to profit
 
 An invoice can create profit without cash. Buying equipment consumes cash without being an immediate Expense. Borrowing creates cash without Income; repaying principal consumes cash without Expense. Depreciation creates Expense without a current cash payment.
 
-Read [Profit & Loss](Profit-and-Loss) and Cash Flow together, then use the [Balance Sheet](Balance-Sheet-and-Equity) to locate the difference in receivables, payables, assets, debt, or equity. The [Period-End Review](Period-End-Review) brings the three reports into one checking sequence.
+Read the [Profit and Loss Statement](Profit-and-Loss) and Cash Flow Statement together, then use the [Balance Sheet](Balance-Sheet-and-Equity) to locate the difference in receivables, payables, assets, debt, or equity. The [Period-End Procedures](Period-End-Review) bring the three reports into one review sequence.

@@ -75,7 +75,7 @@ Common deliberate refusals include:
 - an existing database has a newer, missing, or checksum-mismatched migration; or
 - PostgreSQL found an incompatible old data-directory layout.
 
-Do not delete the volume to make a migration error disappear. Preserve it, retain the currently running image when possible, and follow the recovery procedure in [Protecting and Maintaining Data](Protecting-and-Maintaining-Data).
+Do not delete the volume to make a migration error disappear. Preserve it, retain the currently running image when possible, and follow the recovery procedure in [Backup, Restore, and Maintenance](Protecting-and-Maintaining-Data).
 
 ## GitHub says the callback URL is wrong
 
@@ -107,7 +107,7 @@ Global admission and Book membership are separate. A successfully admitted user 
 
 Admin is an installation-wide grant. Book-level Admin does not imply it. Only principals recorded as global administrators receive the global Admin tab and API.
 
-On the first authenticated initialisation, the login in `NJORD_ADMIN_GITHUB_LOGIN` is invited and granted global Admin. Changing that variable later is not an administration-transfer mechanism. The browser Admin page can manage admissions but cannot promote another global administrator; transferring or adding that grant currently requires trusted-operator intervention outside the Web UI.
+At authenticated startup, Njord ensures that `NJORD_ADMIN_GITHUB_LOGIN` has a prepared identity or invitation, resolving it through GitHub only when necessary, then re-enforces global Admin. Changing the variable adds the new principal without revoking the previous Admin; it is not an administration-transfer mechanism. The browser Admin page can manage admissions but cannot promote another global administrator.
 
 ## A Book or country report is absent
 
@@ -133,7 +133,7 @@ Common legitimate causes include:
 - a tax working paper excludes unmapped activity rather than guessing; and
 - a missing dated exchange rate prevents reliable conversion.
 
-The generic Cash Flow and valuation reports also have documented current limitations; see [Current Limitations and Future Work](Current-Limitations-and-Future-Work).
+The generic Cash Flow and valuation reports also have documented current limitations; see [Current Limitations](Current-Limitations-and-Future-Work).
 
 ## The browser shows old navigation or styling
 

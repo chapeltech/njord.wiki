@@ -1,10 +1,10 @@
-# Reports, Presentation, and Translation in SQL
+# SQL Report and Presentation Model
 
 Njord does not ask Elm to know what a Balance Sheet looks like. PostgreSQL supplies the report's identity, parameters, columns, rows, hierarchy, values, warnings, and optional chart metadata. Elm has generic renderers for the shapes it understands.
 
 The same rule applies to pages more broadly. SQL returns not just records but a complete view model: field choices, labels, validation state, stable row identities, order, and the facts needed to decide which operations are valid.
 
-## The page-component envelope
+## Page-component contract
 
 Every canonical page function returns `SETOF api.page_component`:
 
@@ -19,7 +19,7 @@ This avoids a single enormous nullable record while preserving one database call
 
 Every Book-local page includes its Book-local shell components. A direct or new-tab route also loads the control shell, because Book discovery and global Admin state belong to the control database. The gateway and Elm merge those independently authoritative streams without calculating accounting facts.
 
-## The generic report contract
+## Generic report contract
 
 Three composed SQL views define report presentation:
 
@@ -51,7 +51,7 @@ There is one implementation wrinkle worth stating plainly: chart definitions are
 
 Reports declare either `as_of` or `period` parameters. Ordinary reports default to the current date or current calendar year. Pack periods are normalised through `report_periods`; `njord.report_default_period()` selects a period containing the reference date, otherwise the most recent past period, otherwise the nearest future period.
 
-Currency conversion is shared SQL policy. `njord.reporting_rate()` resolves the Book's reporting currency effective at the relevant date and the latest eligible rate at the posting date. A later reporting-currency change must not alter old report results. Missing valuations produce SQL validation messages and null report values rather than guessed rates.
+Currency conversion is SQL policy, but the report contract determines its dates. Stock reports value closing balances in the reporting currency effective at the report date. Generic Profit and Loss and Cash Flow reports fix the destination currency at period end, then obtain each posting's rate at its transaction time. The shared `report_postings` view resolves both destination and rate at the transaction time; jurisdiction reports using it can therefore combine unlike destination currencies if a selected period crosses a reporting-currency change. Such reports must reject, split, or explicitly normalise that period. Missing valuations produce validation messages and null values rather than guessed rates.
 
 Readiness and report correctness are also SQL output. Core validation checks such matters as missing cash-account classification or missing valuations. Pack validators report incomplete mappings, unsupported scopes, or absent periods. Elm displays those messages; it does not infer whether a working paper is complete.
 
@@ -78,7 +78,7 @@ Report catalogues and column labels are also SQL-owned, but they are not present
 
 Likewise, Book-pack settings currently use pack-specific component types that Elm explicitly decodes and lays out. Their labels come from the SQL presentation catalogue, while their form geometry remains client presentation. A future generic form renderer could make that layout SQL-defined too, but it is not the present implementation.
 
-## What can be added without Elm
+## Extension boundary
 
 An additional tabular report that fits the normalised rows, cells, formats, and optional tree depth needs SQL catalogue, column, row, validation, and dispatch definitions; it does not need a report-specific Elm view. A new single-series bar chart can use the existing Elm chart once SQL emits its definition and points.
 

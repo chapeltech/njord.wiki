@@ -1,73 +1,66 @@
-# Your First Transaction
+# Recording a Transaction
 
-Open **A Demo Household**, choose **Accounts**, and open **Everyday Current Account**. The row at the foot of the register is a new transaction. We will record a GBP 42.60 grocery purchase paid from this bank account.
+Open **A Demo Household**, choose **Accounts**, and select **Household Cash**. The blank row at the foot of the register records new transactions.
 
-Enter:
+Enter the purchase date, a precise description, select **Groceries** as the Transfer account, and enter `42.60` under **Withdrawal**. Leave **Deposit** empty.
 
-| Field | Value |
-|---|---|
-| Date | The purchase date |
-| Description | `Groceries` or a more useful description such as `Weekly groceries — Market Street` |
-| Transfer | `Groceries` |
-| Withdrawal | `42.60` |
+![The Household Cash register with a completed new row for a GBP 42.60 grocery purchase](images/new-transaction.png)
 
-Leave **Deposit** empty and press `Enter`. On success, the editor folds back into a normal register row and the canonical ledger is reloaded from PostgreSQL.
+*A grocery purchase immediately before it is recorded.*
 
-## What Njord recorded
+Press `Enter`. A successful entry folds into a normal register row and the ledger is reloaded from PostgreSQL.
 
-The register showed one row because you were looking from one account's point of view. The transaction itself has two **postings**:
+## Resulting postings
 
-| Account | Amount | Interpretation |
+The account register presents one account's view of the event. The stored transaction contains two **postings**:
+
+| Account | Amount | Effect |
 |---|---:|---|
-| Everyday Current Account | -42.60 GBP | The asset decreased. |
-| Groceries | +42.60 GBP | Expense accumulated. |
-| **Sum** | **0.00 GBP** | The transaction is balanced. |
+| Household Cash | -42.60 GBP | Cash asset decreased |
+| Groceries | +42.60 GBP | Grocery expense increased |
+| **Sum** | **0.00 GBP** | Balanced transaction |
 
-The transaction supplies the shared date and description. Each posting supplies an account, an amount, and—when needed in a split transaction—its own memo.
+The transaction supplies the common date and description. Each posting supplies an account, an amount, and, where required, a memo.
 
-Njord's stored sign convention is simple: a positive posting is a debit and a negative posting is a credit. The account register translates positive and negative amounts into the friendlier **Deposit** and **Withdrawal** columns from the perspective of the account being viewed. Debits and credits are not synonyms for increases and decreases across every account class; [Register and Journal](Register-and-Journal) develops that distinction.
+Njord stores positive postings as debits and negative postings as credits. The register maps those signs to **Deposit** and **Withdrawal** from the open account's perspective. Debit and credit do not mean increase and decrease for every account class; [Account Register and General Journal](Register-and-Journal) defines the conventions.
 
-## Three ordinary patterns
+## Common transaction patterns
 
-Use the column appropriate to the open account:
+Use the amount column appropriate to the account whose register is open:
 
 | Event in a bank register | Transfer account | Register amount | Counter-posting |
 |---|---|---:|---:|
-| Pay for groceries | Groceries | Withdrawal 42.60 | Groceries +42.60 |
-| Receive salary | Salary | Deposit 3,200.00 | Salary -3,200.00 |
-| Move cash to savings | Rainy Day Savings | Withdrawal 500.00 | Savings +500.00 |
+| Grocery purchase | Groceries | Withdrawal 42.60 | Groceries +42.60 |
+| Salary receipt | Salary | Deposit 3,200.00 | Salary -3,200.00 |
+| Transfer to savings | Rainy Day Savings | Withdrawal 500.00 | Savings +500.00 |
 
-The third event is not an expense. Both accounts are assets; value merely moved between them. Likewise, paying a credit-card balance is generally a transfer from a bank asset to a liability, not a second recording of the purchases originally charged to the card.
+A transfer to savings is not an expense: one asset decreases while another increases. A credit-card payment similarly transfers value from a bank asset to a liability; it does not record the card purchases a second time.
 
-## Why the transaction must balance
+## Balance invariant
 
-Every recorded event has to say both where value went and where it came from. Njord enforces the stronger database invariant that postings sum to zero **for each commodity** in the transaction. This prevents a GBP amount from being made to balance accidentally against a USD amount or a quantity of shares.
+Every transaction records both the source and destination of value. For each commodity, the signed postings must sum to zero. GBP cannot balance USD, XAU, or a share quantity.
 
-The ordinary Transfer editor constructs the reciprocal posting in SQL. The browser does not perform accounting arithmetic. If you enter a withdrawal of 42.60, choose Groceries, and press `Enter`, PostgreSQL receives the simple intent and derives the `+42.60` counter-posting.
+The Transfer editor sends a simple transaction intent. PostgreSQL derives the reciprocal posting and validates the result. Balance proves arithmetic consistency, not factual accuracy: an incorrect date, amount, or account can still form a balanced transaction.
 
-Balancing is necessary but not sufficient. This transaction would also balance if you chose **Dining Out**, entered 24.60 instead of 42.60, or used yesterday's date. Those are factual errors that no balancing rule can discover. Review and reconciliation address different kinds of evidence.
+## Inline editing
 
-## Editing without an action bar
+Select an existing row to edit it in place. Transaction editing has no Preview, Save, Cancel, Split, or Details action bar.
 
-Click any existing register row to edit it in place. There are no Preview, Save, Cancel, Split, or Details buttons.
+- `Tab` and `Shift+Tab` move between fields.
+- `Enter` records the active transaction.
+- `Escape` restores the value held by the focused field when it received focus. It does not discard every transaction edit.
+- Selecting another row while the current transaction is dirty attempts to record it first.
 
-- `Tab` and `Shift+Tab` move through fields in the normal direction.
-- `Enter` records the complete active transaction.
-- `Escape` restores the value that the currently focused field had when focus entered it. It does **not** discard every edit in the transaction.
-- Clicking another row while the active transaction is dirty attempts to save it before opening the chosen row. On success the register remains visible while saving and reloading; on failure the draft stays open.
+**Select account** is available only on a new, accountless row. Once a real Transfer account is selected, it may be replaced by another account but not reset to the placeholder.
 
-After selecting a real Transfer account, the selector no longer offers **Select account**. You may change it to a different real account, but you cannot return it to an accountless state. **Select account** remains the initial value for a genuinely new row.
-
-If PostgreSQL rejects the entry, the inline editor remains open with your input intact. Typical causes include a missing date, a zero or malformed amount, a missing account, duplicate accounts in one transaction, or an unbalanced split. Correct the reported problem and press `Enter` again.
+Validation errors leave the editor open and preserve its contents. Correct the reported field and press `Enter` again. Typical errors are a missing date or account, a zero or malformed amount, a repeated account, or an unbalanced split.
 
 ## Transaction, posting, and register row
 
-These terms are easy to conflate:
+- A **transaction** is the complete economic event.
+- A **posting** assigns part of that event to one account.
+- A **register row** presents the transaction through one posting in the open account.
 
-- The **transaction** is the complete event.
-- A **posting** is one account assignment within it.
-- A displayed **register row** is the transaction as seen through the posting in the open account.
+The distinction becomes essential for mortgage payments, payroll, tax invoices, and other [Split Transactions](Split-Transactions).
 
-For a two-posting transaction those distinctions can feel academic. They become indispensable for a mortgage payment, payroll run, VAT invoice, or any other [Split Transaction](Split-Transactions).
-
-Next: [Your First Book and Chart of Accounts](Your-First-Book-and-Chart-of-Accounts).
+Continue with [Books and Charts of Accounts](Your-First-Book-and-Chart-of-Accounts).

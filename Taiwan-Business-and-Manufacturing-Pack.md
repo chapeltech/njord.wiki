@@ -1,14 +1,14 @@
 # Taiwan Business and Manufacturing Pack
 
-Njord's Taiwan pack has two layers. The base layer supplies bookkeeping and preparation schedules for a Taiwan business. An optional injection-moulding extension adds stock, production-cost, machine, and mould records. The ledger remains the authority for money in both layers; the pack adds classifications, evidence links, periods, and operational quantities.
+The base pack supplies bookkeeping and preparation schedules for a Taiwan business. The optional injection-moulding extension adds inventory, production-cost, machine, and mould records. In both layers the ledger remains authoritative for money; the pack adds classifications, evidence links, periods, and operational quantities.
 
-This chapter is in English, but the shipped Taiwan report titles, descriptions, groups, headings, validation messages, and textual cells are in Traditional Chinese (`zh-TW`). That remains true when the surrounding interface is displayed in English. Stable SQL identifiers stay language-neutral.
+Taiwan report titles, descriptions, groups, headings, validation messages, and textual cells use Traditional Chinese (`zh-TW`), including within an English interface. Stable SQL identifiers remain language-neutral.
 
-The pack produces **working papers, not filings**. It does not register a business, issue or transmit a uniform invoice, submit Form 401, calculate a final income-tax liability, create an electronic cost-schedule file, or decide which obligations apply.
+The pack produces working papers. It does not register a business, issue or transmit uniform invoices, submit Form 401, calculate final income-tax liability, create an electronic cost-schedule file, or determine obligations.
 
-## Enabling the base business pack
+## Base-pack configuration
 
-Start with a Book whose reporting currency is TWD and whose owner/entity type is a business type, such as company, sole trader, or partnership. A household Book does not offer jurisdiction settings merely because its currency is TWD.
+The Book must use TWD and a business entity type, such as company, sole trader, or partnership. Currency alone does not enable the pack.
 
 On the **Book** page, the Taiwan settings collect:
 
@@ -17,9 +17,9 @@ On the **Book** page, the Taiwan settings collect:
 - one explicit fiscal-period identifier, start and end dates, and status; and
 - optional recorded dates for annual income tax, provisional income tax, and undistributed-earnings review.
 
-The period dates and deadlines are facts entered by the user; Njord does not derive them from legislation. The demo's UBN, dates, registrations, and people are fictional.
+Period dates and deadlines are user-supplied facts, not legislative calculations. Demonstration identities and dates are fictional.
 
-One save atomically creates or repairs the five TWD root accounts, stores the profile and fiscal period, and optionally creates the manufacturing marker. It does **not** invent the chart below those roots, business-tax periods, control accounts, tax mappings, invoices, inventory, BOMs, or filing figures. Those detailed records currently have no dedicated browser editor and require direct SQL; because the appliance exposes no end-user network SQL service, that is presently an operator or development path.
+One save atomically creates or repairs the five TWD root accounts, stores the profile and fiscal period, and optionally creates the manufacturing marker. It does not create subaccounts, business-tax periods, control accounts, mappings, invoices, inventory, BOMs, or filing figures. Those records currently require operator or development SQL; the appliance exposes no end-user network SQL service.
 
 The base pack is ready when all of the following are true:
 
@@ -29,9 +29,9 @@ The base pack is ready when all of the following are true:
 
 Until then, its report cards are withheld and the Book page identifies the missing profile or period. Setup also rejects a non-TWD Book, a blank legal name, a UBN not consisting of eight digits, an unknown legal form or tax frequency, invalid period dates or status, and overlapping fiscal periods.
 
-## Explicit tax evidence
+## Tax evidence and mappings
 
-Tax meaning is never inferred from an account's name.
+Account names never determine tax treatment.
 
 **Income-tax mappings** assign each relevant account a treatment and an inclusion fraction. Available effects include taxable or exempt income, deductible or non-deductible expense, capital/depreciation review, manual adjustment, and exclusion. Treatments that require Income or Expense accounts enforce that class. The working paper applies only the explicit mapping; an unmapped income or expense posting is omitted from its subtotal and produces a warning.
 
@@ -54,9 +54,9 @@ A **withholding-payment row** similarly links recipient, residency-review state,
 | **營業及稅務覆核行事曆** | `taiwan-compliance-calendar` | User-recorded business-tax periods and fiscal review dates with their recorded completion and status. |
 | **應收及應付帳款帳齡分析** | `taiwan-trade-aging` | Open customer and supplier invoices as of a date, including original, allocated, outstanding, due date, and overdue age. |
 
-## Enabling manufacturing
+## Manufacturing configuration
 
-Selecting **Injection-moulding manufacturing** on the Book page creates the optional profile. It makes the six manufacturing reports eligible, but the Book readiness check remains incomplete until at least one inventory item exists. Opening a manufacturing report without any items returns an explicit warning rather than an invented empty factory.
+Selecting **Injection-moulding manufacturing** creates the optional profile and makes the manufacturing reports eligible. If no inventory item exists, the reports remain available but return an explicit warning.
 
 The extension records operational facts around the ledger:
 
@@ -73,7 +73,7 @@ A BOM's product must be a finished good; its lines may use only raw materials or
 
 Equipment cost is tied to a posting fixed-asset account. Optional accumulated-depreciation and depreciation-expense accounts must be posting Fixed Asset and Expense accounts respectively. Manufacturing cost mappings are equally explicit: direct material, WIP, and finished goods require Asset accounts; direct labour, overhead, and cost of goods sold require Expense accounts.
 
-## One production flow
+## Production flow
 
 The demonstration factory `福爾摩沙精密塑膠有限公司` shows the intended division between quantities and money:
 
@@ -99,16 +99,16 @@ The production-cost report therefore does not calculate money from a BOM. It tot
 | **產品毛利分析** | `taiwan-product-margin` | Product-linked invoice revenue, dispatched units, posted inventory cost, gross margin, and margin percentage. |
 | **機器設備及模具明細表** | `taiwan-equipment-register` | Machine, mould, and auxiliary-equipment cost, accumulated depreciation, net book value, useful life, and location as of a date. |
 
-## Warnings and fail-closed behaviour
+## Validation and failure behaviour
 
-Report validation warns when the selected dates are not covered by a configured fiscal period. The income-tax report warns about unmapped Income or Expense activity. If that report lacks a required currency conversion rate, the affected row is marked and the indicative total is withheld rather than silently understating the result.
+Report validation warns when no configured fiscal period overlaps the selected dates; it does not require one period to contain the complete selected range. The income-tax report warns about unmapped Income or Expense activity. If that report lacks a required currency conversion rate, the affected row is marked and the indicative total is withheld rather than silently understating the result.
 
-Database constraints also prevent evidence from drifting away from its ledger transaction. Changing a transaction date, posting sign, account class, invoice treatment, movement kind, item kind, BOM product, or equipment role is rejected if dependent Taiwan records would become false. Correct the evidence and accounting facts together.
+Database constraints reject changes to transaction dates, posting signs, account classes, invoice treatments, movement or item kinds, BOM products, or equipment roles when dependent Taiwan records would become invalid. Update evidence and accounting facts together.
 
 Manufacturing can be disabled only while no dependent inventory, equipment, BOM, production, or mapping records exist. Njord reports an error instead of cascading away production evidence.
 
-## Official context and review boundary
+## Scope and official sources
 
-Taiwan's Ministry of Finance describes manufacturer records including journals, general ledgers, raw-material or material ledgers, WIP and finished-goods ledgers, and production reports. The Ministry of Economic Affairs' Business Entity Accounting Act also addresses source documents, double entry, journals and ledgers, cost records, inventory measurement, and electronic accounting. Njord's schema is shaped to retain those concepts, but satisfying a data shape is not the same as satisfying every legal requirement. See the official [MOF guidance on books for manufacturers](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/imputation-credit-account/PpnrP3M) and the [MOEA Business Entity Accounting Act](https://law.moea.gov.tw/EngLawContent.aspx?id=10263&lan=E&media=print).
+Taiwan's Ministry of Finance describes manufacturer journals, general ledgers, material ledgers, WIP and finished-goods ledgers, and production reports. The Ministry of Economic Affairs' Business Entity Accounting Act covers source documents, double entry, journals, ledgers, cost records, inventory measurement, and electronic accounting. Njord retains these concepts but does not establish legal compliance. See the official [MOF guidance on books for manufacturers](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/profit-seeking-enterprise-income-tax/imputation-credit-account/PpnrP3M) and [MOEA Business Entity Accounting Act](https://law.moea.gov.tw/EngLawContent.aspx?id=10263&lan=E&media=print).
 
-Business-tax periods and due dates should be checked against the business's actual registrations and current official guidance; the [MOF business-tax filing page](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/business-tax/collection-prcedure/oVL9pwM) is a primary starting point. Have a Taiwan-qualified accountant or tax agent review the Book, mappings, evidence, and resulting working papers before using them to prepare any submission.
+Check business-tax periods and due dates against actual registrations and the current [MOF business-tax filing guidance](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/business-tax/collection-prcedure/oVL9pwM). A Taiwan-qualified accountant or tax agent should review the Book, mappings, evidence, and working papers before submission preparation.

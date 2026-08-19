@@ -1,4 +1,4 @@
-# Report Matrix
+# Report Reference
 
 The Reports page is a catalogue supplied by PostgreSQL. Every report owns either an **as-of** date or an inclusive **period**. Validation messages belong to the report result and should be read before its figures.
 
@@ -14,7 +14,7 @@ An entry in this matrix means that the report is implemented. It does not mean t
 | Profit & Loss | `profit-loss` | Period | Income, Expenses, and net result for the selected interval |
 | Cash Flow | `cash-flow` | Period | Cash-account movement grouped by the current SQL activity rule |
 
-Use the [Balance Sheet and Equity](Balance-Sheet-and-Equity), [Profit and Loss](Profit-and-Loss), [Trial Balance](Trial-Balance-Debits-and-Credits), [Cash Flow](Cash-Flow), and [Valuation and Net Worth](Commodities-Valuation-and-Net-Worth) chapters to interpret them.
+Use the [Balance Sheet](Balance-Sheet-and-Equity), [Profit and Loss Statement](Profit-and-Loss), [Trial Balance](Trial-Balance-Debits-and-Credits), [Cash Flow Statement](Cash-Flow), and [Asset Valuation and Net Worth](Commodities-Valuation-and-Net-Worth) chapters to interpret them.
 
 ## UK company pack
 
@@ -34,7 +34,7 @@ The following reports appear only for a ready UK company profile. Statutory, Cor
 | Supporting schedules | Aged Debtors | `aged-debtors` | As of | Linked receivable invoices and allocations |
 | Supporting schedules | Aged Creditors | `aged-creditors` | As of | Linked payable invoices and allocations |
 
-These are preparation schedules, not Companies House accounts, iXBRL, CT600, VAT submissions, or acknowledgements. See the [UK Company Pack](UK-Company-Pack).
+These are preparation schedules, not Companies House accounts, iXBRL, CT600, VAT submissions, or acknowledgements. See the [United Kingdom Company Pack](UK-Company-Pack).
 
 ## Panama business pack
 

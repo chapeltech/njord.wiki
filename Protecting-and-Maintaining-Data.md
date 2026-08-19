@@ -1,12 +1,12 @@
-# Protecting and Maintaining Data
+# Backup, Restore, and Maintenance
 
 Njord keeps the control catalogue, every Book, PostgreSQL roles, and browser-session records in one PostgreSQL cluster. In the appliance that cluster occupies one Docker volume. The volume is durable across container replacement, but it is not a backup: deleting it, losing its host, or corrupting its storage can still destroy the installation.
 
 The supported recovery unit is therefore the **whole cluster**. A Book is a separate database, but its access grants and identity catalogue also depend on cluster-wide state. Restoring an arbitrary table dump, one database, or only the visible ledger can leave a Book inconsistent with its roles and control record.
 
-This chapter gives the operating discipline for real data. Read [Running Njord](Running-Njord) and [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login) first, and use [Security and Trust Boundaries](Security-and-Trust-Boundaries) when deciding who may perform these operations.
+This chapter gives the operating discipline for real data. Read [Local Installation and Operation](Running-Njord) and [Internet Deployment and GitHub Authentication](Internet-Deployment-and-GitHub-Login) first, and use [Security Architecture](Security-and-Trust-Boundaries) when deciding who may perform these operations.
 
-## Decide what recovery means
+## Recovery objectives
 
 Before entering irreplaceable data, write down four facts:
 
@@ -17,7 +17,7 @@ Before entering irreplaceable data, write down four facts:
 
 Those decisions determine the schedule. A nightly backup cannot meet a one-hour recovery-point objective, and an archive which has never been restored provides no credible recovery-time estimate.
 
-The cluster backup does not copy external objects merely named by the database. In particular, an evidence URI is a reference, not an embedded receipt. Preserve referenced documents under a separate, tested policy and keep their identifiers stable; see [Expenses, Evidence, and Long-Lived Assets](Expenses-Evidence-and-Long-Lived-Assets).
+The cluster backup does not copy external objects merely named by the database. In particular, an evidence URI is a reference, not an embedded receipt. Preserve referenced documents under a separate, tested policy and keep their identifiers stable; see [Expense Evidence and Capital Expenditure](Expenses-Evidence-and-Long-Lived-Assets).
 
 For a real deployment:
 
@@ -27,7 +27,7 @@ For a real deployment:
 - retain the exact image reference and PostgreSQL major version with each backup record; and
 - keep at least one encrypted generation off the Docker host.
 
-## What the backup contains
+## Backup contents
 
 `scripts/backup-cluster-encrypted` runs a checked physical PostgreSQL backup and streams it directly through `age`. The physical backup includes:
 
@@ -115,7 +115,7 @@ Then verify more than startup:
 
 Keep the old volume untouched until the restored service has passed this acceptance and produced a newly verified backup. Never use `docker compose down --volumes` as part of routine maintenance.
 
-## Upgrade without pretending rollback is automatic
+## Upgrade and rollback
 
 Njord stores an append-only migration ledger in the control database and another in every Book database. A migration records a contiguous version, name, checksum, and application time. At startup the appliance:
 
@@ -137,7 +137,7 @@ For an upgrade:
 
 If no migration committed and the old image accepts the current schema, selecting the old image may suffice. Otherwise, changing an image tag is **not** a database rollback. Stop the candidate, restore the pre-upgrade archive into a clean volume, select the old image and restored volume, and repeat acceptance.
 
-## Monitor the whole service
+## Monitoring
 
 Njord exposes two probes:
 
@@ -175,7 +175,7 @@ Also alert when the latest off-host encrypted backup or clean restore is older t
 
 The shipped `docker-compose.yml` does **not** configure a logging driver or retention limits. Configure Docker's logging policy or an external collector deliberately, test it, and ensure it cannot record secrets or OAuth query strings. Disk exhaustion by unbounded logs is otherwise an operator risk.
 
-## Respond to a suspected compromise
+## Incident response
 
 Preservation comes before tidying.
 
@@ -207,7 +207,7 @@ Preservation comes before tidying.
 8. If ledger integrity cannot be established, restore a known-good pre-incident generation into a clean volume. Preserve the suspect volume read-only and re-enter only independently verified later transactions.
 9. Restore public routing only after full deployment acceptance. Record the compromised interval, recovered-data boundary, decisions, rotations, and corrective changes.
 
-## Rotate secrets deliberately
+## Secret rotation
 
 Njord's three application secrets are files, not `.env` values. Write replacements through a mode-`0600` temporary file followed by an atomic rename, then recreate the service with both Compose files.
 

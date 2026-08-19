@@ -127,9 +127,18 @@ use narrower or broader definitions, particularly for tax classifications.
   inspect the ledger's classification and arithmetic structure.
 - **Valuation rate** — An effective-dated conversion rate from one commodity to
   another, used for reporting without changing the native quantity.
+- **Valuation observation** — Append-only evidence obtained from a provider,
+  including its raw quote fields, basis, timestamps, provenance, and model
+  metadata. SQL validates an observation before deriving a canonical value.
+- **Valuation source** — A Book configuration that maps an asset or fixed-asset
+  account to a named provider, instrument, quote basis, price field, and refresh
+  interval.
+- **Valuation synchronisation** — Explicit acquisition and atomic recording of
+  due valuation observations. Acquisition is external; value selection,
+  scaling, conversion, and report treatment remain SQL policy.
 - **Working paper** — A reviewable preparation schedule supporting accounts or
   a return. A working paper is not a filed document, submission instruction,
   acknowledgement, or professional opinion.
 
-For examples rather than definitions, see the [Transaction Pattern Cookbook](Transaction-Pattern-Cookbook)
-and [Report Matrix](Report-Matrix).
+For examples rather than definitions, see [Transaction Patterns](Transaction-Pattern-Cookbook)
+and the [Report Reference](Report-Matrix).

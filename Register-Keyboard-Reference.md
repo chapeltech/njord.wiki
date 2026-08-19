@@ -48,5 +48,5 @@ Moving between untouched rows is entirely local. If a dirty row must be saved,
 the register remains visible while the mutation and canonical reload complete;
 only the editable controls are temporarily locked.
 
-For the underlying ideas, see [Register and Journal](Register-and-Journal), [Split Transactions](Split-Transactions),
+For the underlying ideas, see [Account Register and General Journal](Register-and-Journal), [Split Transactions](Split-Transactions),
 and [Reconciliation](Reconciliation).

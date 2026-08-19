@@ -1,4 +1,4 @@
-# Internet Deployment and GitHub Login
+# Internet Deployment and GitHub Authentication
 
 Njord’s supported public deployment uses the base Compose file plus `compose.github.yaml`, behind an HTTPS nginx reverse proxy that you operate. nginx and Njord share a private Docker network. HTTP between those two containers is intentional; the browser-facing connection must be HTTPS.
 
@@ -11,7 +11,7 @@ browser ── HTTPS ──> nginx ── private Docker HTTP ──> Njord gate
 
 Only nginx is public. The base Compose mapping leaves the gateway available on a configurable host-loopback port for diagnosis. PostgreSQL has IP networking disabled, has no published port, and is not an additional service to expose.
 
-## Before you begin
+## Prerequisites
 
 You need:
 
@@ -23,7 +23,7 @@ You need:
 
 This chapter assumes nginx is managed separately, as the project design requires. Njord neither requests certificates nor exposes an HTTP-to-HTTPS redirect service.
 
-## 1. Choose durable configuration
+## 1. Configure persistent resources
 
 Copy the example and restrict it:
 
@@ -46,7 +46,7 @@ NJORD_PUBLIC_URL=https://accounts.example.com
 
 Use a reviewed release tag or, preferably, an immutable digest rather than copying the placeholder above. Keep the data-volume name stable for the installation. `NJORD_PUBLIC_URL` is the exact browser-visible HTTPS origin, without a path or trailing slash; it controls OAuth redirects and exact-origin checks on mutations.
 
-## 2. Register the GitHub OAuth App
+## 2. Register the GitHub OAuth application
 
 In GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App**. GitHub’s [current creation instructions](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) describe the screen.
 
@@ -61,7 +61,7 @@ GitHub OAuth Apps accept one callback URL. Create a separate app for a different
 
 Copy the public client ID to `NJORD_GITHUB_CLIENT_ID`. Store the client secret in the file created in the next step; do not put it in `.env`. GitHub describes the authorization-code exchange in its [OAuth web application flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
 
-## 3. Create service secret files
+## 3. Create service secrets
 
 The authenticated Compose overlay mounts three read-only files under `/run/secrets`. After running the commands below, put the GitHub OAuth App client secret in `secrets/github_client_secret` with an editor or secret-provisioning tool.
 
@@ -76,9 +76,9 @@ chmod 0600 secrets/github_client_secret secrets/session_secret \
 
 The session and PostgREST JWT secrets above each encode 32 random bytes as 64 hexadecimal characters. Njord requires at least 32 characters, but keeping the full generated values preserves their entropy. Do not print them, pass their values on a command line, commit them, or put them into Compose. `.env.example` lets you change the host source path for each file if your deployment stores secrets elsewhere.
 
-The initial administrator login is public configuration, not an OAuth credential. On first authenticated startup Njord resolves that login through GitHub, anchors the invitation to GitHub’s immutable numeric user ID, prepares its stable PostgreSQL role, and grants global administration. GitHub likewise recommends treating the durable numeric ID rather than a mutable login as identity in its [OAuth App best practices](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app).
+The administrator login is public configuration, not an OAuth credential. At authenticated startup Njord ensures that the login has a prepared identity or invitation, resolving it through GitHub and anchoring it to the immutable numeric user ID only when necessary, then re-enforces global administration. Changing the setting adds the new Admin without revoking the previous one. GitHub likewise recommends treating the durable numeric ID rather than a mutable login as identity in its [OAuth App best practices](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app).
 
-## 4. Start Njord and join nginx to its network
+## 4. Start Njord and connect nginx
 
 Validate the merged Compose model, pull the pinned image, and start Njord:
 
@@ -123,7 +123,7 @@ Use the complete supplied example, including its timeouts and security headers, 
 
 If `NJORD_DOCKER_NETWORK` or `NJORD_HTTP_PORT` differs from its default, use the same network name and upstream port in nginx. The host-loopback mapping is not the route between containers.
 
-## 5. Verify before entering data
+## 5. Verify the deployment
 
 Check readiness through the public HTTPS origin and the container health state:
 
@@ -137,9 +137,9 @@ docker compose -f docker-compose.yml -f compose.github.yaml exec -T \
 
 Open the public URL, choose GitHub login, and authenticate as the exact account configured in `NJORD_ADMIN_GITHUB_LOGIN`. Confirm that **Admin** is visible. A fresh production installation has no example Books; create the first one from **Books**.
 
-Before entering irreplaceable records, make an encrypted backup and complete a restore into a new volume as described in [Protecting and Maintaining Data](Protecting-and-Maintaining-Data).
+Before entering irreplaceable records, make an encrypted backup and complete a restore into a new volume as described in [Backup, Restore, and Maintenance](Protecting-and-Maintaining-Data).
 
-## How invitation-only login works
+## Invitation-only authentication
 
 The initial administrator is admitted during bootstrap. Thereafter:
 
@@ -147,11 +147,11 @@ The initial administrator is admitted during bootstrap. Thereafter:
 - a Book Admin can invite a GitHub identity directly into that Book as RO, RW, or Admin; and
 - an unknown GitHub identity cannot create its own account or obtain a session.
 
-The invitation row is **Pending** until that GitHub account completes its first successful OAuth callback. It then becomes **Active**. See [Books, People, and Permissions](Books-People-and-Permissions) for the distinction between global administration and per-Book access.
+The invitation row is **Pending** until that GitHub account completes its first successful OAuth callback. It then becomes **Active**. See [Book and Access Administration](Books-People-and-Permissions) for the distinction between global administration and per-Book access.
 
 The OAuth round trip uses an unpredictable signed state value with a ten-minute life and PKCE. Njord accepts the configured callback only, verifies the returned immutable GitHub account ID against the invitation, and permits only a normalised same-origin post-login destination. A GitHub login rename changes display data, not the identity binding or permanent PostgreSQL role name.
 
-An established browser session is represented by a random token; PostgreSQL stores only its SHA-256 hash. On HTTPS the session cookie is host-only, `HttpOnly`, `Secure`, and `SameSite=Strict`. Mutating RPCs and logout must carry the exact configured public Origin. The default session lifetime is seven days, and disabling a person revokes their sessions.
+An established browser session is represented by a random token; PostgreSQL stores only its SHA-256 hash. On HTTPS the session cookie is host-only, `HttpOnly`, `Secure`, and `SameSite=Strict`. Every authenticated RPC POST and logout must carry the exact configured public Origin. The default session lifetime is seven days, and disabling a person revokes their sessions.
 
 ## Troubleshooting authentication
 
@@ -167,4 +167,4 @@ An established browser session is represented by a random token; PostgreSQL stor
 
 **The app redirects to HTTP or another host.** Correct `NJORD_PUBLIC_URL`; forwarded headers do not override Njord’s configured public origin.
 
-Do not solve any of these problems by exposing port 5432, adding a database password, or enabling unauthenticated mode. The full boundary and trusted components are described in [Security and Trust Boundaries](Security-and-Trust-Boundaries).
+Do not solve any of these problems by exposing port 5432, adding a database password, or enabling unauthenticated mode. The full boundary and trusted components are described in [Security Architecture](Security-and-Trust-Boundaries).

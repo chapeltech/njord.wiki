@@ -1,14 +1,12 @@
-# How Jurisdiction Packs Work
+# Jurisdiction Pack Model
 
-Njord's core ledger knows universal accounting facts: accounts, balanced postings, assets, dates, invoices, allocations, evidence, and valuations. It does not know that a company is British because its currency is sterling, or that an expense is deductible because its account has a suggestive name.
+Njord's core ledger records accounting facts: accounts, balanced postings, assets, dates, invoices, allocations, evidence, and valuations. Currency and account names do not determine jurisdiction or tax treatment.
 
 A *jurisdiction pack* adds an explicit legal and reporting context to one Book. The shipped packs cover a deliberately bounded UK company workflow, a generic Panama business with an optional residential-property extension, and a Taiwan business with an optional injection-moulding extension.
 
-They are SQL products, not front-end modes. Each pack owns its profile tables, reference classifications, mappings, validators, report definitions, rows, Book-page components, and setup mutation. Elm renders the components supplied by PostgreSQL and contains no tax rates, filing thresholds, jurisdiction list, or report formulae.
+Each pack is implemented in SQL and owns its profiles, classifications, mappings, validators, report definitions, rows, Book-page components, and setup mutation. Elm renders PostgreSQL components; it contains no tax rates, filing thresholds, jurisdiction list, or report formulae.
 
-## Four layers, one source of money
-
-It helps to distinguish four layers:
+## Data layers
 
 | Layer | Contains | Does not do |
 |---|---|---|
@@ -19,7 +17,7 @@ It helps to distinguish four layers:
 
 The ledger remains authoritative for monetary amounts throughout. A uniform-invoice row, reportable-payment row, trade invoice, or equipment record must point back to an appropriate posting. Pack-specific triggers protect those links when either the metadata or the underlying ledger is edited.
 
-## Availability is explicit
+## Activation
 
 Choosing a reporting currency does not opt a Book into a country pack. Nor do its title, account names, owner, network location, or available SQL modules.
 
@@ -35,9 +33,9 @@ The Book must have an entity type which permits business packs, the required rep
 
 The setup functions create or repair the five standard root accounts—Assets, Liabilities, Equity, Income, and Expenses—and store the profile and first period atomically. A VAT-registered UK setup also selects or creates its required VAT control account. The functions do not invent the remaining detailed chart, registrations, tax treatments, obligations, invoices, inventory, assets, filing dates, or figures.
 
-This prevents the error in which a new household Book denominated in USD appears to be a Panamanian business merely because a Panama pack is installed.
+An installed pack therefore cannot classify a USD household Book as a Panama business without explicit configuration.
 
-## Ready does not mean correct
+## Readiness
 
 Njord uses readiness predicates to decide whether to expose a report family. “Ready” has a narrow software meaning: the minimum structural prerequisites for that report exist.
 
@@ -57,7 +55,7 @@ Readiness does **not** certify that:
 - a return is complete; or
 - a report has been approved or filed.
 
-Those are different assertions. The report page also emits validation messages for its selected dates and data. Treat the messages as part of the working paper, not as decorative warnings.
+Report pages separately validate their selected dates and data. These messages form part of the working paper.
 
 ## Mappings are purpose-specific
 
@@ -81,9 +79,9 @@ Country reports use explicit, non-overlapping accounting or fiscal periods. When
 
 The report still shows validation when the selected range does not match what the particular working paper expects. A UK statutory P&L, for example, expects an exact configured accounts period. The current UK Corporation Tax working paper warns that a period longer than twelve months must be split before computation.
 
-Dates are inclusive calendar-day boundaries. Historical currency conversion uses the Book's effective reporting currency and the latest available rate at the posting date; changing today's reporting currency does not reinterpret earlier reports.
+Dates are inclusive calendar-day boundaries. Pack reports that convert ledger postings use `report_postings`, which converts each posting into the reporting currency effective on that transaction date using the latest rate then available. A selected period that crosses a reporting-currency change can therefore combine unlike currencies. Keep pack periods within one reporting-currency regime until the report contract rejects, splits, or normalises such transitions.
 
-## What each pack actually ships
+## Pack scope
 
 ### UK company preparation
 
@@ -116,17 +114,17 @@ The optional manufacturing extension adds inventory items and movements, bills o
 
 The Taiwan report catalogue, headings, messages, and textual cells are in Traditional Chinese (Taiwan). The outputs support bookkeeping and review; they are not official Forms 401, income-tax returns, electronic cost schedules, or legal conclusions.
 
-## Warnings and unmapped activity
+## Validation and unmapped activity
 
-The pack reports deliberately fail visibly:
+Pack reports expose incomplete configuration:
 
 - UK statutory, Corporation Tax, and VAT reports count missing mappings and warn about unsupported schemes, foreign-denominated activity, period mismatch, and missing controls.
 - Panama income-tax reports show unmapped income and expense as review rows excluded from the tax subtotal; ITBMS reports warn when relevant activity is excluded.
 - Taiwan income-tax reports warn in Traditional Chinese that unmapped activity is outside the subtotal; manufacturing reports require the extension and, for useful schedules, inventory data.
 
-Do not “fix” a warning by choosing the first mapping that makes it disappear. Resolve the underlying accounting fact, gather evidence, then select the treatment which can be defended.
+Resolve the accounting fact and evidence before selecting a mapping.
 
-## A sound setup sequence
+## Configuration procedure
 
 1. Create the Book with the correct entity type and reporting currency.
 2. Build a chart of accounts which reflects the real activity.
@@ -137,7 +135,7 @@ Do not “fix” a warning by choosing the first mapping that makes it disappear
 7. Open each report for the intended period and resolve every validation message.
 8. Export or share the schedules with the person responsible for legal and tax judgement.
 
-If facts change, change the facts and mappings transparently. The value of a working paper lies in showing its basis, not merely producing a plausible total.
+Record changes to facts and mappings explicitly so that each working paper retains a reviewable basis.
 
 ## The filing boundary
 
@@ -147,4 +145,4 @@ A genuine filing layer would need to freeze an approved period, generate the exa
 
 Use the shipped packs to maintain better books, expose missing classifications, and produce reproducible schedules. Confirm applicability, treatments, dates, and final forms with an appropriately qualified adviser or the responsible authority.
 
-Continue with the specific [UK Company Pack](UK-Company-Pack), [Panama Business and Property Pack](Panama-Business-and-Property-Pack), or [Taiwan Business and Manufacturing Pack](Taiwan-Business-and-Manufacturing-Pack).
+Continue with the [United Kingdom Company Pack](UK-Company-Pack), [Panama Business and Property Pack](Panama-Business-and-Property-Pack), or [Taiwan Business and Manufacturing Pack](Taiwan-Business-and-Manufacturing-Pack).

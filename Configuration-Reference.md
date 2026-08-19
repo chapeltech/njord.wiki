@@ -27,7 +27,7 @@ The base Compose file always binds the host port to loopback. An external nginx 
 
 `NJORD_PUBLIC_URL` has no trailing path. Its origin is used for OAuth redirects and same-origin request checks, so the scheme and host must match the browser-visible address.
 
-## Initial data and local demonstration
+## Demonstration mode
 
 | Variable | Default | Allowed values | Meaning |
 |---|---|---|---|
@@ -45,11 +45,11 @@ NJORD_INSTALL_EXAMPLES=1 NJORD_ALLOW_UNAUTHENTICATED=1 \
 
 Never combine unauthenticated mode with an Internet-facing proxy. `compose.github.yaml` explicitly forces it back to `0`.
 
-## GitHub OAuth settings
+## GitHub OAuth
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `NJORD_ADMIN_GITHUB_LOGIN` | Yes | GitHub login invited and granted global Admin on first authenticated start; also its stable PostgreSQL role name. |
+| `NJORD_ADMIN_GITHUB_LOGIN` | Yes | GitHub login whose prepared identity or invitation is ensured at startup and whose global Admin grant is re-enforced every startup; also the basis of its stable PostgreSQL role name. |
 | `NJORD_GITHUB_CLIENT_ID` | Yes | Public client ID of the GitHub OAuth App. |
 | `NJORD_PUBLIC_URL` | Yes | Browser-visible HTTPS origin. |
 
@@ -61,7 +61,7 @@ https://YOUR-HOST/auth/callback
 
 All authentication settings are all-or-nothing. The appliance refuses to start with a partial GitHub configuration or with neither complete authentication nor explicit local-demo permission.
 
-Changing `NJORD_ADMIN_GITHUB_LOGIN` does not rename an existing principal or transfer administration. After initial bootstrap, manage global users in Admin and Book access in each Book.
+At authenticated startup, Njord ensures that the configured login has a prepared identity or invitation, resolving it through GitHub only when necessary, then re-enforces its global Admin grant. Changing `NJORD_ADMIN_GITHUB_LOGIN` adds the newly configured principal; it neither renames nor revokes the previous Admin. Manage ordinary admissions in Admin and Book access in each Book.
 
 ## Secret files
 
@@ -86,6 +86,21 @@ chmod 0600 secrets/session_secret secrets/postgrest_jwt_secret \
 
 Put the GitHub-provided client secret in the remaining file using an editor or secret-provisioning tool. Do not commit `.env` or `secrets/`, put secret values on a command line, or store them in the Compose file.
 
+## Valuation-provider environment
+
+Valuation credentials are supplied only to an explicit `njord-price` invocation. They are not appliance startup settings and must not be stored in `.env` or Compose.
+
+| Variable | Provider or purpose |
+|---|---|
+| `TWELVE_DATA_API_KEY` | Twelve Data API key |
+| `MARKETDATA_TOKEN` | MarketData.app bearer token |
+| `IBKR_ACCESS_TOKEN` | Hosted IBKR Web API bearer token |
+| `IBKR_BASE_URL` | IBKR Web API or local Client Portal Gateway endpoint |
+| `IBKR_ALLOW_INSECURE_LOCALHOST_TLS` | Accept the local IBKR gateway certificate; localhost only |
+| `NJORD_PRICE_CACHE_DIR` | HTTP cache root; use `/tmp` for ephemeral appliance use |
+
+The ECB, UK HPI, and open UK property providers require no credential. Provider endpoint overrides exist for development and tests but are not ordinary appliance configuration. See [Valuation Sources and Price Synchronisation](Valuation-Sources-and-Price-Synchronisation).
+
 ## Start commands
 
 Local demonstration:
@@ -105,10 +120,10 @@ docker compose -f docker-compose.yml -f compose.github.yaml \
 
 Njord creates its named network. Start it before a separately managed nginx Compose project tries to join that network.
 
-## Deliberately fixed boundaries
+## Fixed boundaries
 
-The appliance exposes no PostgreSQL host, port, password, or connection string. PostgreSQL has IP listening disabled and accepts only peer-mapped local Unix-socket identities inside the container. Do not add a `5432` port mapping and expect it to work.
+The appliance exposes no PostgreSQL host, port, password, or connection string. PostgreSQL has IP listening disabled and accepts only peer-mapped local Unix-socket identities inside the container. A Book sync therefore defaults to `dbname=HANDLE` over the local socket. Do not add a `5432` port mapping.
 
 Process-pool sizes, request limits, lifecycle timeouts, and internal PostgREST addresses have guarded implementation defaults. They are useful to developers and tests but are not part of the ordinary appliance configuration surface. Change them only while reading the corresponding gateway source and operating under a tested capacity plan.
 
-For a guided installation, see [Running Njord](Running-Njord) and [Internet Deployment and GitHub Login](Internet-Deployment-and-GitHub-Login). For recovery-sensitive changes, see [Protecting and Maintaining Data](Protecting-and-Maintaining-Data).
+For a guided installation, see [Local Installation and Operation](Running-Njord) and [Internet Deployment and GitHub Authentication](Internet-Deployment-and-GitHub-Login). For recovery-sensitive changes, see [Backup, Restore, and Maintenance](Protecting-and-Maintaining-Data).

@@ -1,10 +1,10 @@
-# Trial Balance, Debits, and Credits
+# Debits, Credits, and the Trial Balance
 
 A Trial Balance lists every account balance in one of two columns—Debit or Credit—and totals those columns. It is the compact structural check behind the financial statements.
 
 Debit and credit do not mean good and bad, incoming and outgoing, or positive and negative bank activity. They are the two sides of the accounting system. Njord stores a debit posting as a positive amount and a credit posting as a negative amount.
 
-## The usual balance direction
+## Normal balance direction
 
 The five account classes normally behave as follows:
 
@@ -33,9 +33,9 @@ Suppose an owner contributes £1,000 cash, the Book makes a £200 cash sale, buy
 
 The equipment purchase moved value between two Asset accounts, so it changed neither total debits nor total credits. Rent created an Expense debit and reduced the Bank debit. The sale increased Bank and created an Income credit.
 
-See [Your First Transaction](Your-First-Transaction) for transaction entry and [Split Transactions](Split-Transactions) for entries with more than two postings.
+See [Recording a Transaction](Your-First-Transaction) for transaction entry and [Split Transactions](Split-Transactions) for entries with more than two postings.
 
-## Njord’s balance invariant
+## Transaction balance invariant
 
 Every stored transaction must contain at least two distinct, non-zero posting lines and must sum to zero independently in every commodity involved. PostgreSQL checks this with deferred constraints: all lines may be edited within one database transaction, but an incomplete or unbalanced result cannot be committed.
 
@@ -43,7 +43,7 @@ The per-commodity rule matters. A posting of `+100 USD` does not balance a posti
 
 Because the invariant applies whether data arrived through the browser or direct SQL, a Difference row should not occur in normal operation. If it does, treat it as evidence of damaged or legacy data and investigate rather than posting a compensating mystery amount.
 
-## What the report does
+## Report calculation
 
 The Trial Balance is a dated stock report. For each account, Njord:
 
@@ -56,7 +56,7 @@ Balances in another commodity retain a native quantity label. Since every accoun
 
 If a non-zero foreign balance lacks a rate, Njord reports the missing valuation. Completeness-preserving totals become unavailable rather than silently excluding that account. Do not interpret an absent Difference row as proof of equality when the totals themselves are unavailable.
 
-## What equal totals prove
+## Interpretation of equal totals
 
 Equal totals establish that recorded postings satisfy the double-entry arithmetic. They do not establish that:
 
@@ -67,6 +67,6 @@ Equal totals establish that recorded postings satisfy the double-entry arithmeti
 - bank and supplier records agree with the ledger; or
 - accounting and tax policies were applied correctly.
 
-A perfectly balanced payment can still be posted to “Repairs” when it bought machinery. It will produce a plausible Trial Balance and a misleading [Profit & Loss](Profit-and-Loss) and [Balance Sheet](Balance-Sheet-and-Equity).
+A perfectly balanced payment can still be posted to “Repairs” when it bought machinery. It will produce a plausible Trial Balance and misleading [Profit and Loss Statement](Profit-and-Loss) and [Balance Sheet](Balance-Sheet-and-Equity).
 
-The Trial Balance is therefore an early control, not a final opinion. Follow it with [Reconciliation](Reconciliation), analytical review of the statements, and the [Period-End Review](Period-End-Review).
+The Trial Balance is therefore an early control, not a final opinion. Follow it with [Reconciliation](Reconciliation), analytical review of the statements, and [Period-End Procedures](Period-End-Review).
